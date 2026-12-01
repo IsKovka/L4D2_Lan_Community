@@ -1,7 +1,7 @@
 const campaignMeta = {
 
     "Infektionszentrum": {
-        blueYoutube: "",
+        blueYoutube: "https://www.youtube.com/watch?v=x4ToShoE8xY",
         redYoutube: "https://www.youtube.com/watch?v=MLzTvAuHyR8"
     },
 
