@@ -3126,37 +3126,37 @@ footer {
         border-radius: 0;
     }
 
-    /* Linkes Team: Avatar außen, Name innen */
+    
+    /* Linkes Team: Name außen, Avatar innen */
 
     .schedule-team-card.blue .schedule-player {
         display: flex;
-        flex-direction: row;
+        flex-direction: row-reverse;
         justify-content: flex-start;
         align-items: center;
-
         gap: 7px;
         min-width: 0;
     }
 
     .schedule-team-card.blue .schedule-player span {
-        text-align: left;
+        text-align: right;
     }
 
-    /* Rechtes Team: Name innen, Avatar außen */
+    /* Rechtes Team: Avatar innen, Name außen */
 
     .schedule-team-card.red .schedule-player {
         display: flex;
-        flex-direction: row-reverse;
+        flex-direction: row;
         justify-content: flex-start;
         align-items: center;
-
         gap: 7px;
         min-width: 0;
     }
 
     .schedule-team-card.red .schedule-player span {
-        text-align: right;
+        text-align: left;
     }
+
 
     /* Einheitliche Avatargröße für beide Seiten */
 
