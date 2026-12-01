@@ -3127,12 +3127,13 @@ footer {
     }
 
     
-    /* Linkes Team: Name außen, Avatar innen */
+    
+    /* Linkes Team: Spielername außen, Avatar innen */
 
     .schedule-team-card.blue .schedule-player {
-        display: flex;
-        flex-direction: row-reverse;
-        justify-content: flex-start;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: flex-end;
         align-items: center;
         gap: 7px;
         min-width: 0;
@@ -3142,11 +3143,11 @@ footer {
         text-align: right;
     }
 
-    /* Rechtes Team: Avatar innen, Name außen */
+    /* Rechtes Team: Avatar innen, Spielername außen */
 
     .schedule-team-card.red .schedule-player {
-        display: flex;
-        flex-direction: row;
+        display: flex !important;
+        flex-direction: row-reverse !important;
         justify-content: flex-start;
         align-items: center;
         gap: 7px;
@@ -3156,6 +3157,7 @@ footer {
     .schedule-team-card.red .schedule-player span {
         text-align: left;
     }
+
 
 
     /* Einheitliche Avatargröße für beide Seiten */
