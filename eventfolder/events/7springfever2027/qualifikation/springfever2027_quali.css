@@ -2964,8 +2964,11 @@ footer {
         align-items: stretch;
         justify-content: flex-start;
 
+        /* Liste so breit wie der längste Name, mittig unter dem Team */
+        justify-self: center;
+        width: fit-content;
+        max-width: 100%;
         min-width: 0;
-        width: 100%;
         padding: 8px 5px 10px;
         gap: 11px;
 
@@ -2975,7 +2978,7 @@ footer {
     .history-player {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
 
         width: 100%;
         min-width: 0;
@@ -3011,7 +3014,6 @@ footer {
 
     .history-player span {
         min-width: 0;
-        max-width: calc(100% - 37px);
         font-size: 0.64rem;
         line-height: 1.2;
         overflow-wrap: anywhere;
@@ -3487,8 +3489,11 @@ footer {
         align-items: stretch;
         justify-content: flex-start;
 
+        /* Liste so breit wie der längste Name, mittig unter dem Team */
+        justify-self: center;
+        width: fit-content;
+        max-width: 100%;
         min-width: 0;
-        width: 100%;
         padding: 8px 5px 10px;
         gap: 12px;
 
@@ -3502,7 +3507,7 @@ footer {
     .schedule-team-card.blue .schedule-player {
         display: flex;
         flex-direction: row-reverse;
-        justify-content: center;
+        justify-content: flex-start;
         align-items: center;
 
         width: 100%;
@@ -3519,7 +3524,7 @@ footer {
     .schedule-team-card.red .schedule-player {
         display: flex;
         flex-direction: row;
-        justify-content: center;
+        justify-content: flex-start;
         align-items: center;
 
         width: 100%;
@@ -3541,7 +3546,6 @@ footer {
 
     .schedule-player span {
         min-width: 0;
-        max-width: calc(100% - 37px);
         font-size: 0.64rem;
         line-height: 1.2;
         overflow-wrap: anywhere;
@@ -5062,4 +5066,3 @@ footer {
         font-size: 0.56rem;
     }
 }
-
