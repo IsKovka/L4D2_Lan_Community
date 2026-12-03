@@ -666,7 +666,12 @@ nav {
 }
 
 /* ---------------------------------------------------------
-   GESCHLOSSENE ANSICHT
+   GESCHLOSSENE ANSICHT – TICKET
+   Gemeinsamer Aufbau für anstehende Begegnungen und
+   Match-History (alle Klassen .match-ticket-*):
+   links das Datum, rechts Teams, Öffnen-Hinweis und
+   genau eine Kampagnenzeile. Lange Namen werden mit "…"
+   gekürzt, damit alle Karten gleich hoch bleiben.
 --------------------------------------------------------- */
 
 .schedule-match-summary {
@@ -683,65 +688,239 @@ nav {
     content: "";
 }
 
-.schedule-summary-collapsed {
+.match-ticket {
     position: relative;
-    isolation: isolate;
-    display: grid;
-    gap: 15px;
-    overflow: hidden;
-    min-height: 205px;
-    padding: 20px 24px 15px;
-}
-
-/* Beide Teamlogos liegen als getrennte Wasserzeichen
-   über die gesamte Breite der geschlossenen Karte. */
-
-.schedule-dossier-watermarks {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    display: block;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.schedule-dossier-watermark {
-    position: absolute;
-    top: 0;
-    width: 50%;
-    height: 100%;
-    max-width: none;
-    padding: 14px 28px;
-    display: block;
-    object-fit: contain;
-    object-position: center;
-    opacity: 0.12;
-    filter: grayscale(1) brightness(1.12);
-    transform: none;
-    visibility: visible;
-    transition: none;
-    pointer-events: none;
-}
-
-.schedule-dossier-watermark.blue {
-    left: 0;
-    right: auto;
-}
-
-.schedule-dossier-watermark.red {
-    left: auto;
-    right: 0;
-}
-
-/* Match-Kennung und Datum */
-
-.schedule-dossier-top {
-    position: relative;
-    z-index: 1;
     display: flex;
-    justify-content: space-between;
+    align-items: stretch;
+    min-width: 0;
+}
+
+/* Datum links, abgetrennt durch eine gestrichelte Linie */
+
+.match-ticket-date {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 15px;
+    justify-content: center;
+    gap: 2px;
+    width: 92px;
+    flex: 0 0 92px;
+    padding: 12px 6px;
+    border-right: 1.5px dashed rgba(255, 255, 255, 0.14);
+    text-align: center;
+}
+
+.match-ticket-date strong {
+    color: var(--color-orange);
+    font-size: 2.1rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.match-ticket-date span {
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+}
+
+.match-ticket-date small {
+    color: var(--color-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+}
+
+/* Rechter Teil: Teams oben, Kampagnen unten */
+
+.match-ticket-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 14px 14px 14px 18px;
+}
+
+.match-ticket-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.match-ticket-teams {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    max-width: 560px;
+}
+
+.match-ticket-team {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    min-width: 0;
+}
+
+.match-ticket-logo {
+    display: block;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    object-fit: contain;
+}
+
+.match-ticket-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #262626;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    color: #dddddd;
+    font-size: 0.75rem;
+    font-weight: 900;
+}
+
+.match-ticket-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-ticket-team.blue .match-ticket-name {
+    color: var(--color-blue);
+}
+
+.match-ticket-team.red .match-ticket-name {
+    color: var(--color-red);
+}
+
+/* Punktzahl (nur Match-History): Teamfarbe, Sieger leuchtet */
+
+.match-ticket-score {
+    flex: 0 0 auto;
+    min-width: 56px;
+    font-size: 1.3rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-align: right;
+}
+
+.match-ticket-team.blue .match-ticket-score {
+    color: #4d86d6;
+}
+
+.match-ticket-team.red .match-ticket-score {
+    color: #e85a60;
+}
+
+.match-ticket-team.blue.is-winner .match-ticket-score {
+    color: var(--color-blue);
+    text-shadow:
+        0 0 8px rgba(76, 159, 255, 0.8),
+        0 0 18px rgba(76, 159, 255, 0.45);
+}
+
+.match-ticket-team.red.is-winner .match-ticket-score {
+    color: var(--color-red);
+    text-shadow:
+        0 0 8px rgba(255, 91, 91, 0.8),
+        0 0 18px rgba(255, 91, 91, 0.45);
+}
+
+/* Kleiner Öffnen-Hinweis oben rechts,
+   gleicher Abstand nach oben und nach rechts */
+
+.match-ticket .match-ticket-indicator {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    margin: 0 0 0 auto;
+    border: 1.5px solid rgba(255, 91, 0, 0.75);
+}
+
+.match-ticket .match-ticket-indicator::before {
+    font-size: 13px;
+    font-weight: 700;
+    transform: translateY(-0.5px);
+}
+
+/* Kampagnen: immer genau eine Zeile, zwei gleich breite Hälften */
+
+.match-ticket-campaigns {
+    display: flex;
+    gap: 14px;
+    min-width: 0;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+}
+
+.match-ticket-campaigns .schedule-preview-campaign,
+.match-ticket-campaigns .history-campaign-preview {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    gap: 8px;
+    height: 24px;
+    min-width: 0;
+}
+
+.match-ticket-campaigns .schedule-preview-cover,
+.match-ticket-campaigns .schedule-preview-placeholder,
+.match-ticket-campaigns .history-campaign-preview img,
+.match-ticket-campaigns .history-campaign-preview-placeholder {
+    display: block;
+    width: 38px;
+    height: 24px;
+    flex: 0 0 38px;
+    object-fit: cover;
+    object-position: center;
+    background: #242424;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.match-ticket-campaigns .schedule-preview-placeholder,
+.match-ticket-campaigns .history-campaign-preview-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-orange);
+    font-size: 0.62rem;
+    font-weight: 900;
+}
+
+.match-ticket-campaigns .schedule-preview-name,
+.match-ticket-campaigns .history-campaign-preview > span:not(.history-campaign-preview-placeholder) {
+    min-width: 0;
+    color: #bbbbbb;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-ticket-empty {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    color: var(--color-muted);
+    font-size: 0.72rem;
+}
+
+/* Matchnummer: nur in der geöffneten Mobilansicht sichtbar */
+
+.match-ticket .schedule-dossier-top {
+    display: none;
 }
 
 .schedule-dossier-kicker {
@@ -749,69 +928,6 @@ nav {
     font-size: 0.66rem;
     font-weight: 800;
     letter-spacing: 1.3px;
-}
-
-.schedule-dossier-date {
-    flex-shrink: 0;
-    color: var(--color-orange);
-    font-size: 0.78rem;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-}
-
-/* Teamnamen stehen in einer einzigen horizontalen Zeile. */
-
-.schedule-dossier-faceoff {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-    align-items: center;
-    gap: 20px;
-    min-height: 76px;
-}
-
-.schedule-dossier-team {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-width: 0;
-}
-
-.schedule-dossier-team.blue {
-    justify-content: flex-start;
-    text-align: left;
-}
-
-.schedule-dossier-team.red {
-    justify-content: flex-end;
-    text-align: right;
-}
-
-.schedule-dossier-team strong {
-    position: relative;
-    z-index: 2;
-    font-size: clamp(0.95rem, 1.5vw, 1.2rem);
-    font-weight: 900;
-    overflow-wrap: anywhere;
-}
-
-.schedule-dossier-team.blue strong {
-    color: var(--color-blue);
-}
-
-.schedule-dossier-team.red strong {
-    color: var(--color-red);
-}
-
-.schedule-dossier-vs {
-    position: relative;
-    z-index: 2;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    text-align: center;
 }
 
 /* Match-ID ist visuell verborgen, bleibt im DOM verfügbar. */
@@ -828,68 +944,7 @@ nav {
     border: 0;
 }
 
-/* Kampagnenvorschau und Plus-Button */
-
-.schedule-dossier-footer {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
-    padding-top: 13px;
-    border-top: 1px solid var(--color-border);
-}
-
-.schedule-campaign-count {
-    flex: 0 0 auto;
-    color: var(--color-orange);
-    font-size: 0.65rem;
-    font-weight: 900;
-    letter-spacing: 0.7px;
-    white-space: nowrap;
-}
-
-.schedule-dossier-campaigns {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    min-width: 0;
-}
-
-.schedule-preview-campaign {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.schedule-preview-cover,
-.schedule-preview-placeholder {
-    width: 48px;
-    height: 31px;
-    flex: 0 0 48px;
-    object-fit: cover;
-    object-position: center;
-    background: #242424;
-    border-radius: 4px;
-}
-
-.schedule-preview-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-orange);
-    font-size: 0.7rem;
-    font-weight: 900;
-}
-
-.schedule-preview-name {
-    color: #aaa;
-    font-size: 0.68rem;
-    font-weight: 600;
-}
+/* Plus-/Minus-Symbol (Grundform, auch für die geöffnete Leiste) */
 
 .schedule-expand-indicator {
     width: 30px;
@@ -920,294 +975,447 @@ nav {
 }
 
 /* ---------------------------------------------------------
-   GEÖFFNETE ANSICHT – NUR SCHMALE SCHLIESSLEISTE
+   GEÖFFNETE ANSICHT
+   Das Ticket bleibt als Kopf stehen (Minus statt Plus),
+   darunter klappen Aufstellung und Kampagnen auf.
+   Gemeinsam für anstehende Begegnungen und Match-History:
+   .match-duel-*, .match-campaign-*, .match-chapter-*
 --------------------------------------------------------- */
 
-.schedule-summary-open-label {
-    display: none;
-    justify-content: flex-end;
-    align-items: center;
-    min-height: 36px;
-    padding: 6px 18px;
-}
+/* Ticket-Kopf im geöffneten Zustand */
 
-.schedule-match-card[open] .schedule-summary-collapsed {
+.schedule-match-card[open] .match-ticket-campaigns,
+.history-match-card[open] .match-ticket-campaigns {
     display: none;
 }
 
-.schedule-match-card[open] .schedule-summary-open-label {
-    display: flex;
+.schedule-match-card[open] .match-ticket .match-ticket-indicator,
+.history-match-card[open] .match-ticket .match-ticket-indicator {
+    background: rgba(255, 91, 0, 0.12);
 }
 
-.schedule-match-card[open] .schedule-expand-indicator {
-    margin: 0;
-    background: rgba(255, 91, 0, 0.08);
-}
-
-.schedule-match-card[open] .schedule-expand-indicator::before {
+.schedule-match-card[open] .match-ticket .match-ticket-indicator::before,
+.history-match-card[open] .match-ticket .match-ticket-indicator::before {
     content: "−";
-    font-size: 20px;
-    transform: translateY(-1px);
 }
 
-/* ---------------------------------------------------------
-   DETAILANSICHT
---------------------------------------------------------- */
+/* Aufklappen */
 
-.schedule-match-expanded {
+.schedule-match-expanded,
+.history-match-expanded {
     display: block;
-    animation: scheduleReveal 0.3s ease;
+    animation: matchReveal 0.3s ease;
 }
 
-@keyframes scheduleReveal {
+@keyframes matchReveal {
     from {
         opacity: 0;
         transform: translateY(-6px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* Teamkarten mit VS und Datum dazwischen */
+/* Duell-Panel: beide Aufstellungen symmetrisch um das VS.
+   Beide Spalten sind gleich breit, die Avatare stehen
+   direkt am VS, die Namen laufen nach außen. */
 
-.schedule-match-teams {
+.match-duel {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
-    align-items: stretch;
-    gap: 14px;
-    padding: 22px 24px;
+    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+    align-items: center;
+    margin: 0 18px 18px;
+    padding: 20px 16px;
+    background: linear-gradient(
+        90deg,
+        rgba(76, 159, 255, 0.10),
+        rgba(20, 20, 20, 0) 42%,
+        rgba(20, 20, 20, 0) 58%,
+        rgba(255, 91, 91, 0.10)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
 }
 
-.schedule-expanded-center {
+.match-duel-team {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.match-duel-player {
+    display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.schedule-expanded-vs {
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 900;
-    letter-spacing: 2px;
-}
-
-.schedule-expanded-date {
-    width: 68px;
-    min-height: 66px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 91, 0, 0.11);
-    border: 1px solid rgba(255, 91, 0, 0.28);
-    border-radius: 9px;
-}
-
-.schedule-expanded-date strong {
-    color: var(--color-orange);
-    font-size: 1.6rem;
-    font-weight: 900;
-    line-height: 1.1;
-}
-
-.schedule-expanded-date span {
-    color: #fff;
-    font-size: 0.68rem;
-    font-weight: 800;
-    text-transform: uppercase;
-}
-
-.schedule-expanded-date small {
-    color: var(--color-muted);
-    font-size: 0.6rem;
-}
-
-/* Geöffnete Teamkarten: keine Wasserzeichen, nur reguläre Logos. */
-
-.schedule-team-card {
-    min-width: 0;
-    padding: 18px;
-    background: linear-gradient(145deg, #191919, #121212);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-}
-
-.schedule-team-card.blue {
-    border-top: 2px solid var(--color-blue);
-}
-
-.schedule-team-card.red {
-    border-top: 2px solid var(--color-red);
-}
-
-.schedule-team-header {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-    margin-bottom: 18px;
-}
-
-.schedule-team-logo,
-.schedule-team-logo-placeholder {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    object-fit: contain;
-    object-position: center;
-}
-
-.schedule-team-logo-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #292929;
-    border: 1px solid var(--color-border);
-    border-radius: 50%;
-    color: #fff;
-    font-size: 1.2rem;
-    font-weight: 900;
-}
-
-.schedule-team-name {
-    min-width: 0;
-    font-size: 0.95rem;
-    font-weight: 900;
-    overflow-wrap: anywhere;
-}
-
-.schedule-team-card.blue .schedule-team-name {
-    color: var(--color-blue);
-}
-
-.schedule-team-card.red .schedule-team-name {
-    color: var(--color-red);
-}
-
-/* Spieleraufstellungen */
-
-.schedule-player-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 13px 15px;
-}
-
-.schedule-player {
-    display: flex;
-    align-items: center;
-    gap: 9px;
     min-width: 0;
 }
 
-.schedule-player img,
-.schedule-player-placeholder {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 50%;
+.match-duel-team.blue .match-duel-player {
+    flex-direction: row-reverse;
 }
 
-.schedule-player-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #292929;
-    color: #fff;
-    font-weight: 800;
+.match-duel-team.blue .match-duel-name,
+.match-duel-team.blue .match-duel-empty {
+    text-align: right;
 }
 
-.schedule-player span {
-    min-width: 0;
-    color: #ddd;
-    font-size: 0.78rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.schedule-no-players {
-    color: var(--color-muted);
-    font-size: 0.75rem;
-}
-
-/* Große Kampagnenansicht */
-
-.schedule-match-campaigns {
+.match-duel-avatar {
     display: block;
-    padding: 20px 24px 24px;
-    border-top: 1px solid var(--color-border);
-}
-
-.schedule-campaign-heading {
-    margin-bottom: 14px;
-    color: var(--color-muted);
-    font-size: 0.68rem;
-    font-weight: 900;
-    letter-spacing: 1.3px;
-}
-
-.schedule-campaign-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    width: 100%;
-}
-
-.schedule-campaign-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
-    padding: 13px;
-    background: linear-gradient(145deg, #191919, #111);
-    border: 1px solid var(--color-border);
-    border-radius: 9px;
-    transition: border-color 0.2s;
-}
-
-.schedule-campaign-card:hover {
-    border-color: rgba(255, 91, 0, 0.25);
-}
-
-.schedule-campaign-cover,
-.schedule-campaign-placeholder {
-    width: 150px;
-    height: 84px;
-    flex: 0 0 150px;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
     object-fit: cover;
-    object-position: center;
-    background: #222;
-    border-radius: 6px;
+    background: #2a2a2a;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
 }
 
-.schedule-campaign-placeholder {
+.match-duel-avatar-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-orange);
-    font-size: 1.3rem;
+    color: #dddddd;
+    font-size: 0.75rem;
     font-weight: 900;
 }
 
-.schedule-campaign-info {
+.match-duel-name {
     min-width: 0;
+    color: #dddddd;
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.schedule-campaign-info strong {
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 800;
+.match-duel-vs {
+    justify-self: center;
+    padding: 4px 7px;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: 1px solid rgba(255, 91, 0, 0.6);
+    border-radius: 7px;
 }
 
-.schedule-campaign-empty {
+.match-duel-empty {
     color: var(--color-muted);
     font-size: 0.8rem;
 }
+
+/* Kampagnen: immer zwei Karten nebeneinander */
+
+.match-campaign-section {
+    padding: 16px 18px 18px;
+    border-top: 1px solid var(--color-border);
+}
+
+.match-section-label {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--color-muted);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.match-campaign-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+}
+
+.match-campaign {
+    min-width: 0;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    container-type: inline-size;
+}
+
+.match-campaign-empty {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+/* Cover-Banner mit Name */
+
+.match-campaign-banner {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: 110px;
+    padding: 10px 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #3a3430, #1c1a18);
+}
+
+.match-campaign-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.match-campaign-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 70%);
+}
+
+.match-campaign-number {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 1;
+    color: var(--color-orange);
+    font-size: 0.8rem;
+    font-weight: 900;
+}
+
+.match-campaign-title {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.match-campaign-title strong {
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-campaign-title span {
+    color: #bbbbbb;
+    font-size: 0.72rem;
+}
+
+/* Kampagnensummen (Match-History) */
+
+.match-campaign-scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+    text-align: center;
+}
+
+.match-campaign-team {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-campaign-score.blue .match-campaign-team {
+    color: var(--color-blue);
+}
+
+.match-campaign-score.red .match-campaign-team {
+    color: var(--color-red);
+}
+
+.match-campaign-score strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 1.3rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.match-campaign-score.blue strong {
+    color: #4d86d6;
+}
+
+.match-campaign-score.red strong {
+    color: #e85a60;
+}
+
+.match-campaign-score.blue.is-winner strong {
+    color: var(--color-blue);
+    text-shadow:
+        0 0 8px rgba(76, 159, 255, 0.8),
+        0 0 18px rgba(76, 159, 255, 0.45);
+}
+
+.match-campaign-score.red.is-winner strong {
+    color: var(--color-red);
+    text-shadow:
+        0 0 8px rgba(255, 91, 91, 0.8),
+        0 0 18px rgba(255, 91, 91, 0.45);
+}
+
+.match-campaign-bar {
+    display: block;
+    height: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+    background: #2a2a2a;
+    border-radius: 2px;
+}
+
+.match-campaign-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+}
+
+.match-campaign-score.blue .match-campaign-bar span {
+    background: #4d86d6;
+}
+
+.match-campaign-score.red .match-campaign-bar span {
+    background: #e85a60;
+}
+
+.match-campaign-score.blue.is-winner .match-campaign-bar span {
+    background: var(--color-blue);
+}
+
+.match-campaign-score.red.is-winner .match-campaign-bar span {
+    background: var(--color-red);
+}
+
+/* Kapiteltabelle: Maximum klein unter dem Namen,
+   Spaltenköpfe und Punkte mittig untereinander */
+
+.match-chapter-table {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.match-chapter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px 96px;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.84rem;
+}
+
+.match-chapter-row:first-child {
+    border-top: 0;
+}
+
+.match-chapter-row > :not(:first-child) {
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-chapter-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.match-chapter-name span {
+    color: #dddddd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.match-chapter-name small {
+    margin-top: 1px;
+    color: #777777;
+    font-size: 0.66rem;
+}
+
+.match-chapter-row .blue {
+    color: #4d86d6;
+    opacity: 0.75;
+}
+
+.match-chapter-row .red {
+    color: #e85a60;
+    opacity: 0.75;
+}
+
+.match-chapter-row .blue.is-win {
+    color: var(--color-blue);
+    font-weight: 900;
+    opacity: 1;
+}
+
+.match-chapter-row .red.is-win {
+    color: var(--color-red);
+    font-weight: 900;
+    opacity: 1;
+}
+
+.match-chapter-head {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--color-muted);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+}
+
+.match-chapter-head .blue,
+.match-chapter-head .red {
+    opacity: 1;
+}
+
+.match-chapter-head .blue {
+    color: var(--color-blue);
+}
+
+.match-chapter-head .red {
+    color: var(--color-red);
+}
+
+.match-chapter-total {
+    font-weight: 900;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.match-chapter-total .match-chapter-name span {
+    color: #ffffff;
+}
+
+/* Kurzname ("Bears" statt "Dagestani Bears"), nur wenn die
+   Kampagnenkarte zu schmal für den vollen Teamnamen ist */
+
+.team-name-short {
+    display: none;
+}
+
+@container (max-width: 360px) {
+    .team-name-full {
+        display: none;
+    }
+
+    .team-name-short {
+        display: inline;
+    }
+}
+
+
 /* =========================================================
    7. VERGANGENE BEGEGNUNGEN – MATCH HISTORY
 ========================================================= */
@@ -1261,6 +1469,8 @@ nav {
 
 /* =========================================================
    7.2 GESCHLOSSENE ANSICHT
+   Aufbau und Optik kommen aus den gemeinsamen
+   .match-ticket-Regeln (Abschnitt 6, Geschlossene Ansicht).
 ========================================================= */
 
 .history-match-summary {
@@ -1277,170 +1487,6 @@ nav {
     content: "";
 }
 
-.history-match-collapsed {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    gap: 15px;
-    overflow: hidden;
-    min-height: 190px;
-    padding: 20px 24px 15px;
-}
-
-/* ---------------------------------------------------------
-   TEAMLOGOS ALS WASSERZEICHEN
-   Jeweils eine Hälfte der gesamten geschlossenen Karte.
-   Dauerhaft sichtbar, kein Hover-Effekt.
---------------------------------------------------------- */
-
-.history-match-watermarks {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    display: block;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.history-match-watermark {
-    position: absolute;
-    top: 50%;
-    width: 50%;
-    height: 88%;
-    max-width: none;
-    padding: 12px 28px;
-    display: block;
-    object-fit: contain;
-    object-position: center;
-    opacity: 0.12;
-    filter: grayscale(1) brightness(1.12);
-    transform: translateY(-50%);
-    transition: none;
-    visibility: visible;
-    pointer-events: none;
-}
-
-/* Blaues Team links */
-
-.history-match-watermark.blue {
-    left: 0;
-    right: auto;
-}
-
-/* Rotes Team rechts */
-
-.history-match-watermark.red {
-    left: auto;
-    right: 0;
-}
-
-/* Alle Informationen liegen über den Wasserzeichen */
-
-.history-match-top,
-.history-match-faceoff,
-.history-match-footer {
-    position: relative;
-    z-index: 1;
-}
-
-/* Kopfzeile: Matchnummer und Datum */
-
-.history-match-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-}
-
-.history-match-kicker {
-    color: #858585;
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-}
-
-.history-match-date {
-    flex-shrink: 0;
-    color: var(--color-orange);
-    font-size: 0.78rem;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-}
-
-/* Teams, Punktesummen und VS */
-
-.history-match-faceoff {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-    align-items: center;
-    gap: 20px;
-    min-height: 75px;
-}
-
-.history-match-team {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
-}
-
-.history-match-team.blue {
-    align-items: flex-start;
-    text-align: left;
-}
-
-.history-match-team.red {
-    align-items: flex-end;
-    text-align: right;
-}
-
-.history-match-team > strong {
-    font-size: clamp(0.95rem, 1.5vw, 1.2rem);
-    font-weight: 900;
-    overflow-wrap: anywhere;
-}
-
-.history-match-team.blue > strong {
-    color: var(--color-blue);
-}
-
-.history-match-team.red > strong {
-    color: var(--color-red);
-}
-
-.history-match-total {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-}
-
-.history-match-team.blue .history-match-total {
-    color: var(--color-blue);
-}
-
-.history-match-team.red .history-match-total {
-    color: var(--color-red);
-}
-
-.history-match-total small {
-    color: var(--color-muted);
-    font-size: 0.58rem;
-    font-weight: 800;
-    letter-spacing: 0.7px;
-}
-
-.history-match-vs {
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    text-align: center;
-}
-
 /* Match-ID bleibt verfügbar, wird aber nicht dargestellt */
 
 .history-match-code.sr-only {
@@ -1455,68 +1501,7 @@ nav {
     border: 0;
 }
 
-/* Untere Zeile: Kampagnenvorschau und Öffnen */
-
-.history-match-footer {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
-    padding-top: 13px;
-    border-top: 1px solid var(--color-border);
-}
-
-.history-campaign-count {
-    flex: 0 0 auto;
-    color: var(--color-orange);
-    font-size: 0.65rem;
-    font-weight: 900;
-    letter-spacing: 0.7px;
-    white-space: nowrap;
-}
-
-.history-campaign-preview-list {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    min-width: 0;
-}
-
-.history-campaign-preview {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.history-campaign-preview img,
-.history-campaign-preview-placeholder {
-    width: 48px;
-    height: 31px;
-    flex: 0 0 48px;
-    object-fit: cover;
-    object-position: center;
-    background: #242424;
-    border-radius: 4px;
-}
-
-.history-campaign-preview-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-orange);
-    font-size: 0.7rem;
-    font-weight: 900;
-}
-
-.history-campaign-preview span {
-    color: #aaa;
-    font-size: 0.68rem;
-    font-weight: 600;
-}
-
-/* Plus-/Minus-Symbol */
+/* Plus-/Minus-Symbol (Grundform, auch für die geöffnete Leiste) */
 
 .history-expand-indicator {
     width: 30px;
@@ -1547,506 +1532,13 @@ nav {
 }
 
 /* =========================================================
-   7.3 GEÖFFNETE ANSICHT – SCHLIESSLEISTE
+   7.3 GEÖFFNETE ANSICHT
+   Aufbau und Optik kommen aus den gemeinsamen Regeln
+   (Abschnitt 6, Geöffnete Ansicht): Ticket-Kopf,
+   .match-duel-*, .match-campaign-*, .match-chapter-*.
 ========================================================= */
 
-.history-match-open-label {
-    display: none;
-    justify-content: flex-end;
-    align-items: center;
-    min-height: 36px;
-    padding: 6px 18px;
-}
 
-.history-match-card[open] .history-match-collapsed {
-    display: none;
-}
-
-.history-match-card[open] .history-match-open-label {
-    display: flex;
-}
-
-.history-match-card[open] .history-expand-indicator {
-    margin: 0;
-    background: rgba(255, 91, 0, 0.08);
-}
-
-.history-match-card[open] .history-expand-indicator::before {
-    content: "−";
-    font-size: 20px;
-    transform: translateY(-1px);
-}
-
-/* =========================================================
-   7.4 GEÖFFNETE ANSICHT – TEAMKARTEN
-========================================================= */
-
-.history-match-expanded {
-    display: block;
-    animation: historyReveal 0.3s ease;
-}
-
-@keyframes historyReveal {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Teams links und rechts, Datum und VS in der Mitte */
-
-.history-match-teams {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
-    align-items: stretch;
-    gap: 14px;
-    padding: 22px 24px;
-}
-
-.history-expanded-center {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-}
-
-.history-expanded-vs {
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 900;
-    letter-spacing: 2px;
-}
-
-.history-expanded-date {
-    width: 68px;
-    min-height: 66px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 91, 0, 0.11);
-    border: 1px solid rgba(255, 91, 0, 0.28);
-    border-radius: 9px;
-}
-
-.history-expanded-date strong {
-    color: var(--color-orange);
-    font-size: 1.6rem;
-    font-weight: 900;
-    line-height: 1.1;
-}
-
-.history-expanded-date span {
-    color: #fff;
-    font-size: 0.68rem;
-    font-weight: 800;
-    text-transform: uppercase;
-}
-
-.history-expanded-date small {
-    color: var(--color-muted);
-    font-size: 0.6rem;
-}
-
-/* Einzelne Teamkarte */
-
-.history-team-card {
-    min-width: 0;
-    padding: 18px;
-    background: linear-gradient(145deg, #191919, #121212);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-}
-
-.history-team-card.blue {
-    border-top: 2px solid var(--color-blue);
-}
-
-.history-team-card.red {
-    border-top: 2px solid var(--color-red);
-}
-
-/* Teamlogo, Teamname und Matchpunkte */
-
-.history-team-header {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-    margin-bottom: 17px;
-}
-
-.history-team-logo,
-.history-team-logo-placeholder {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    object-fit: contain;
-    object-position: center;
-}
-
-.history-team-logo-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #292929;
-    border: 1px solid var(--color-border);
-    border-radius: 50%;
-    color: #fff;
-    font-size: 1.2rem;
-    font-weight: 900;
-}
-
-.history-team-title {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.history-team-title > strong {
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 900;
-    overflow-wrap: anywhere;
-}
-
-.history-team-card.blue .history-team-total {
-    color: var(--color-blue);
-}
-
-.history-team-card.red .history-team-total {
-    color: var(--color-red);
-}
-
-.history-team-total {
-    font-size: 0.95rem;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-}
-
-.history-team-total small {
-    margin-left: 4px;
-    color: var(--color-muted);
-    font-size: 0.58rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-}
-
-/* Spieleraufstellung */
-
-.history-player-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 15px;
-}
-
-.history-player {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-}
-
-.history-player img,
-.history-player-placeholder {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 50%;
-}
-
-.history-player-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #292929;
-    color: #fff;
-    font-weight: 800;
-}
-
-.history-player span {
-    min-width: 0;
-    color: #ddd;
-    font-size: 0.78rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.history-no-players {
-    color: var(--color-muted);
-    font-size: 0.75rem;
-}
-
-/* =========================================================
-   7.5 KAMPAGNENÜBERSICHT – ZWEI KARTEN NEBENEINANDER
-========================================================= */
-
-.history-campaign-section {
-    display: block;
-    padding: 20px 24px 24px;
-    border-top: 1px solid var(--color-border);
-}
-
-.history-campaign-section-heading {
-    margin-bottom: 15px;
-    color: var(--color-muted);
-    font-size: 0.68rem;
-    font-weight: 900;
-    letter-spacing: 1.3px;
-}
-
-.history-campaign-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 14px;
-}
-
-/* Einzelne Kampagnenkarte */
-
-.history-campaign-card {
-    min-width: 0;
-    overflow: hidden;
-    background: linear-gradient(145deg, #181818, #101010);
-    border: 1px solid var(--color-border);
-    border-radius: 11px;
-}
-
-/* Kampagnentitel und Cover */
-
-.history-campaign-header {
-    padding: 15px;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.history-campaign-title {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-}
-
-.history-campaign-cover,
-.history-campaign-cover-placeholder {
-    width: 100px;
-    height: 60px;
-    flex: 0 0 100px;
-    object-fit: cover;
-    object-position: center;
-    background: #242424;
-    border-radius: 7px;
-}
-
-.history-campaign-cover-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-orange);
-    font-size: 1.1rem;
-    font-weight: 900;
-}
-
-.history-campaign-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
-}
-
-.history-campaign-meta strong {
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 900;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-}
-
-.history-campaign-meta span {
-    color: var(--color-muted);
-    font-size: 0.7rem;
-}
-
-/* Kampagnensummen beider Teams */
-
-.history-campaign-scores {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    padding: 15px;
-    border-bottom: 1px solid var(--color-border);
-}
-
-.history-campaign-team-score {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-}
-
-.history-campaign-score-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 7px;
-    min-width: 0;
-}
-
-.history-campaign-score-heading span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.68rem;
-    font-weight: 800;
-}
-
-.history-campaign-score-heading strong {
-    flex: 0 0 auto;
-    font-size: 1.05rem;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-}
-
-.history-campaign-team-score.blue .history-campaign-score-heading {
-    color: var(--color-blue);
-}
-
-.history-campaign-team-score.red .history-campaign-score-heading {
-    color: var(--color-red);
-}
-
-.history-campaign-progress {
-    width: 100%;
-    height: 4px;
-    overflow: hidden;
-    background: #292929;
-    border-radius: 999px;
-}
-
-.history-campaign-progress-fill {
-    height: 100%;
-    border-radius: inherit;
-}
-
-.history-campaign-progress-fill.blue {
-    background: var(--color-blue);
-    box-shadow: 0 0 8px rgba(76, 159, 255, 0.25);
-}
-
-.history-campaign-progress-fill.red {
-    background: var(--color-red);
-    box-shadow: 0 0 8px rgba(255, 91, 91, 0.25);
-}
-
-/* =========================================================
-   7.6 KAPITELÜBERSICHT – DIREKT SICHTBAR
-========================================================= */
-
-.history-chapter-table {
-    width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-}
-
-.history-chapter-heading,
-.history-chapter-row,
-.history-chapter-total {
-    display: grid;
-    grid-template-columns:
-        minmax(125px, 1.65fr)
-        minmax(48px, 0.55fr)
-        minmax(58px, 0.7fr)
-        minmax(65px, 0.8fr)
-        minmax(48px, 0.6fr);
-    align-items: center;
-    gap: 8px;
-    min-width: 520px;
-    padding: 11px 13px;
-}
-
-.history-chapter-heading {
-    min-height: 39px;
-    background: rgba(255, 255, 255, 0.025);
-    color: #858585;
-    font-size: 0.57rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-}
-
-.history-chapter-row {
-    min-height: 53px;
-    border-top: 1px solid rgba(255, 255, 255, 0.045);
-    color: #ddd;
-    font-size: 0.72rem;
-}
-
-.history-chapter-row:hover {
-    background: rgba(255, 255, 255, 0.018);
-}
-
-.history-chapter-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.history-chapter-name img {
-    width: 52px;
-    height: 32px;
-    flex: 0 0 52px;
-    object-fit: cover;
-    background: #222;
-    border-radius: 5px;
-}
-
-.history-chapter-name span {
-    min-width: 0;
-    color: #eee;
-    overflow-wrap: anywhere;
-}
-
-.history-chapter-row .blue,
-.history-chapter-total .blue {
-    color: var(--color-blue);
-    font-weight: 800;
-}
-
-.history-chapter-row .red,
-.history-chapter-total .red {
-    color: var(--color-red);
-    font-weight: 800;
-}
-
-.history-chapter-row .chapter-draw,
-.history-chapter-total .chapter-draw {
-    color: #aaa;
-    font-weight: 800;
-}
-
-/* Gesamtsumme der Kampagne */
-
-.history-chapter-total {
-    min-height: 48px;
-    background: rgba(255, 255, 255, 0.025);
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 0.72rem;
-}
-
-.history-chapter-total strong:first-child {
-    color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
 /* =========================================================
    8. LAN-FINALE / QUALIFIKATION
 ========================================================= */
@@ -2238,14 +1730,6 @@ footer {
 
 @media (max-width: 1000px) {
 
-    .history-campaign-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .history-campaign-card {
-        width: 100%;
-    }
-
     .nav-links {
         gap: 1.5rem;
     }
@@ -2337,110 +1821,14 @@ footer {
 
     /* Geschlossene Match-History */
 
-    .history-match-collapsed {
-        min-height: 180px;
-        padding: 18px;
+    /* Geschlossene Karten (Ticket) */
+    .match-ticket-date {
+        width: 80px;
+        flex-basis: 80px;
     }
 
-    .history-match-watermark {
-        height: 84%;
-        padding: 12px 20px;
-        opacity: 0.105;
-    }
-
-    .history-match-faceoff {
-        grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
-        gap: 12px;
-    }
-
-    .history-match-teams {
-        grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr);
-        gap: 10px;
-        padding: 16px;
-    }
-
-    .history-team-card {
-        padding: 14px;
-    }
-
-    .history-team-header {
-        gap: 9px;
-    }
-
-    .history-team-logo,
-    .history-team-logo-placeholder {
-        width: 42px;
-        height: 42px;
-        flex-basis: 42px;
-    }
-
-    .history-player-list {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-
-    /* Match-History-Kampagnen */
-
-    .history-campaign-section {
-        padding: 18px 16px 20px;
-    }
-
-    .history-campaign-grid {
-        grid-template-columns: 1fr;
-    }
-
-
-    /* Geschlossene anstehende Begegnungen */
-
-    .schedule-summary-collapsed {
-        min-height: 180px;
-        padding: 18px;
-    }
-
-    .schedule-dossier-watermark {
-        height: 88%;
-        padding: 12px 20px;
-        opacity: 0.105;
-    }
-
-    .schedule-dossier-faceoff {
-        grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
-        gap: 12px;
-    }
-
-    .schedule-dossier-team strong {
-        font-size: 0.95rem;
-    }
-
-    .schedule-match-teams {
-        grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr);
-        gap: 10px;
-        padding: 16px;
-    }
-
-    .schedule-team-card {
-        padding: 14px;
-    }
-
-    .schedule-team-header {
-        gap: 9px;
-    }
-
-    .schedule-team-logo,
-    .schedule-team-logo-placeholder {
-        width: 42px;
-        height: 42px;
-        flex-basis: 42px;
-    }
-
-    .schedule-player-list {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .schedule-campaign-grid {
-        grid-template-columns: 1fr;
+    .match-ticket-date strong {
+        font-size: 1.9rem;
     }
 }
 
@@ -2565,70 +1953,127 @@ footer {
         display: none;
     }
 
+    /* Teamkarte: oben Kopfzeile (Platz, Logo, Name, Punkte),
+       darunter die Spieler als Chips in zwei Spalten */
+
     .ranking-row {
         display: grid;
-        grid-template-columns: 30px minmax(0, 1fr) 48px;
+        grid-template-columns: 30px 48px minmax(0, 1fr) auto;
         grid-template-rows: auto auto auto;
-        align-items: start;
-        gap: 10px 8px;
-        padding: 16px 12px;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 2px;
+        padding: 16px 14px;
+        border-left: 3px solid transparent;
+    }
+
+    /* Hintergrundbild der Teamkarte auch mobil deutlich sichtbar */
+
+    .ranking-row::before {
+        background-position: center;
+        opacity: 0.28;
+    }
+
+    .ranking-row.eliminated::before {
+        opacity: 0.2;
     }
 
     .ranking-position {
         grid-column: 1;
-        grid-row: 1 / 4;
-        align-self: center;
-        justify-content: center;
+        grid-row: 1 / 3;
+        justify-content: flex-start;
         padding: 0;
     }
 
     .position-number {
-        font-size: 1.1rem;
+        font-size: 1.3rem;
     }
 
-    .ranking-team {
-        grid-column: 2;
-        grid-row: 1;
-        display: grid;
-        grid-template-columns: 54px minmax(0, 1fr);
-        align-items: start;
-        gap: 9px;
-        min-width: 0;
-        min-height: 0;
+    /* Wrapper auflösen, damit Logo, Name und Spielerliste
+       direkt im Grid der Teamkarte liegen */
+
+    .ranking-team,
+    .ranking-team-info {
+        display: contents;
+    }
+
+    /* Platzhalterzeile beim Laden */
+
+    .ranking-team > div {
+        grid-column: 2 / 4;
+        grid-row: 1 / 3;
     }
 
     .ranking-team-logo {
-        width: 54px;
-        height: 54px;
-        flex-basis: 54px;
-        align-self: center;
-    }
-
-    .ranking-team-info {
-        min-width: 0;
-        width: 100%;
+        grid-column: 2;
+        grid-row: 1 / 3;
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
     }
 
     .ranking-team-info > strong {
-        display: block;
-        margin-bottom: 10px;
-        font-size: 0.82rem;
+        grid-column: 3;
+        grid-row: 1;
+        align-self: end;
+        margin: 0;
+        font-size: 0.95rem;
         line-height: 1.2;
     }
 
+    .ranking-games {
+        grid-column: 3;
+        grid-row: 2;
+        align-self: start;
+        display: flex;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .ranking-games strong {
+        font-size: 0.78rem;
+    }
+
+    .ranking-games span {
+        font-size: 0.66rem;
+    }
+
+    .ranking-points {
+        grid-column: 4;
+        grid-row: 1 / 3;
+        justify-self: end;
+        align-self: center;
+        margin: 0;
+        padding: 0;
+        font-size: 1.25rem;
+        text-align: right;
+    }
+
+    .ranking-points span {
+        font-size: 0.56rem;
+        letter-spacing: 1px;
+    }
+
     .ranking-player-list {
+        grid-column: 1 / -1;
+        grid-row: 3;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: center;
-        column-gap: 7px;
+        column-gap: 10px;
         row-gap: 10px;
         width: 100%;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .ranking-player {
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 7px;
         width: 100%;
         min-width: 0;
         white-space: normal;
@@ -2636,57 +2081,21 @@ footer {
 
     .ranking-player img,
     .ranking-player-placeholder {
-        width: 27px;
-        height: 27px;
-        flex: 0 0 27px;
+        width: 26px;
+        height: 26px;
+        flex: 0 0 26px;
     }
 
     .ranking-player span {
         display: block;
         min-width: 0;
-        font-size: 0.61rem;
+        font-size: 0.74rem;
         line-height: 1.2;
         overflow-wrap: anywhere;
     }
 
-    .ranking-games {
-        grid-column: 2;
-        grid-row: 2;
-        display: flex;
-        flex-direction: row;
-        align-items: baseline;
-        gap: 7px;
-        margin: 2px 0 0 63px;
-    }
-
-    .ranking-games strong {
-        font-size: 0.8rem;
-    }
-
-    .ranking-games span {
-        font-size: 0.62rem;
-    }
-
-    .ranking-points {
-        grid-column: 2;
-        grid-row: 3;
-        justify-self: end;
-        align-self: center;
-        margin-top: 2px;
-        padding: 0;
-        font-size: 0.9rem;
-        text-align: right;
-    }
-
-    .ranking-points span {
-        font-size: 0.55rem;
-    }
-
     .ranking-status-cell {
-        grid-column: 3;
-        grid-row: 3;
-        justify-content: flex-end;
-        align-self: center;
+        display: none;
     }
 
     .ranking-footer {
@@ -2701,488 +2110,208 @@ footer {
         padding: 35px 15px;
     }
 
-    .history-match-collapsed {
-        min-height: 165px;
-        padding: 16px 14px 13px;
-        gap: 12px;
+    /* Geschlossene Karten (Ticket) – gilt für anstehende
+       Begegnungen und Match-History gemeinsam */
+
+    .match-ticket-date {
+        width: 62px;
+        flex-basis: 62px;
+        padding: 10px 4px;
+        gap: 1px;
     }
 
-    .history-match-watermark {
-        height: 80%;
-        padding: 8px 10px;
-        opacity: 0.09;
+    .match-ticket-date strong {
+        font-size: 1.6rem;
     }
 
-    .history-match-top {
-        align-items: flex-start;
-        gap: 8px;
+    .match-ticket-date span {
+        font-size: 0.68rem;
     }
 
-    .history-match-kicker {
-        font-size: 0.57rem;
+    .match-ticket-date small {
+        font-size: 0.56rem;
     }
 
-    .history-match-date {
-        font-size: 0.65rem;
-        text-align: right;
+    .match-ticket-main {
+        padding: 10px 10px 10px 12px;
     }
 
-    .history-match-faceoff {
-        grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
-        gap: 8px;
-        min-height: 58px;
-    }
-
-    .history-match-team > strong {
-        font-size: 0.78rem;
-    }
-
-    .history-match-total {
-        font-size: 0.85rem;
-    }
-
-    .history-match-total small {
-        font-size: 0.52rem;
-    }
-
-    .history-match-vs {
-        font-size: 0.78rem;
-    }
-
-    .history-match-footer {
-        flex-wrap: wrap;
+    .match-ticket-top {
         gap: 10px;
     }
 
-    .history-campaign-count {
+    .match-ticket-teams {
+        gap: 6px;
+    }
+
+    .match-ticket-team {
+        gap: 8px;
+        height: 22px;
+    }
+
+    .match-ticket-logo {
+        width: 22px;
+        height: 22px;
+        flex-basis: 22px;
+    }
+
+    .match-ticket-logo-placeholder {
         font-size: 0.6rem;
     }
 
-    .history-campaign-preview-list {
-        flex: 1 1 100%;
-        order: 1;
-        gap: 10px;
-    }
-
-    .history-campaign-preview img,
-    .history-campaign-preview-placeholder {
-        width: 42px;
-        height: 28px;
-        flex-basis: 42px;
-    }
-
-    .history-campaign-preview span {
-        font-size: 0.62rem;
-    }
-
-    .history-expand-indicator {
-        margin-left: auto;
-    }
-
-
-    /* =====================================================
-       MATCH-HISTORY – GEÖFFNETE TEAMANSICHT
-       Gleiche Struktur wie bei den anstehenden Begegnungen
-    ===================================================== */
-
-    .history-match-teams {
-        position: relative;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto auto auto;
-
-        align-items: stretch;
-        column-gap: 24px;
-        row-gap: 0;
-
-        margin: 12px;
-        padding: 12px 12px 14px;
-
-        overflow: hidden;
-
-        background: linear-gradient(
-            110deg,
-            rgba(0, 102, 185, 0.20) 0%,
-            rgba(20, 20, 20, 0.94) 50%,
-            rgba(138, 0, 0, 0.20) 100%
-        );
-
-        border: 1px solid var(--color-border);
-        border-radius: 13px;
-    }
-
-    /* Team-Wrapper und Datums-Wrapper auflösen,
-       damit ihre Inhalte direkt im gemeinsamen Grid liegen. */
-
-    .history-team-card.blue,
-    .history-team-card.red,
-    .history-expanded-center {
-        display: contents;
-    }
-
-
-    /* Datum oben mittig */
-
-    .history-expanded-date {
-        grid-column: 1 / -1;
-        grid-row: 1;
-
-        justify-self: center;
-        align-self: center;
-
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
-
-        width: auto;
-        min-height: 34px;
-        margin: 0 0 12px;
-        padding: 5px 13px;
-        gap: 6px;
-
-        background: rgba(255, 91, 0, 0.12);
-        border: 1px solid rgba(255, 91, 0, 0.4);
-        border-radius: 9px;
-    }
-
-    .history-expanded-date strong {
-        font-size: 1rem;
-        line-height: 1;
-    }
-
-    .history-expanded-date span {
-        font-size: 0.72rem;
-    }
-
-    .history-expanded-date small {
-        font-size: 0.65rem;
-    }
-
-
-    /* Teamlogos und Teamnamen */
-
-    .history-team-card.blue .history-team-header {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    .history-team-card.red .history-team-header {
-        grid-column: 2;
-        grid-row: 2;
-    }
-
-    .history-team-header {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-
-        min-width: 0;
-        min-height: 82px;
-        margin: 0;
-        padding: 5px 4px 10px;
-        gap: 5px;
-
-        text-align: center;
-    }
-
-    .history-team-logo,
-    .history-team-logo-placeholder {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-    }
-
-    .history-team-title {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        min-width: 0;
-        text-align: center;
-    }
-
-    .history-team-title > strong {
+    .match-ticket-name {
         font-size: 0.76rem;
-        line-height: 1.2;
-        text-align: center;
-        overflow-wrap: anywhere;
     }
 
-    .history-team-total {
-        font-size: 0.78rem;
-        text-align: center;
+    .match-ticket-score {
+        min-width: 44px;
+        font-size: 1rem;
     }
 
-    .history-team-total small {
-        display: block;
-        margin: 2px 0 0;
-        font-size: 0.48rem;
+    .match-ticket .match-ticket-indicator {
+        width: 16px;
+        height: 16px;
+        flex-basis: 16px;
     }
 
-    /* VS zwischen den Teamlogos */
-
-    .history-expanded-vs {
-        position: absolute;
-        z-index: 4;
-
-        top: 91px;
-        left: 50%;
-
-        padding: 5px 11px;
-
-        color: #fff;
-        background: #151515;
-
-        border: 1px solid var(--color-orange);
-        border-radius: 8px;
-
-        font-size: 0.82rem;
-        font-weight: 900;
-        letter-spacing: 1px;
-
-        transform: translate(-50%, -50%);
+    .match-ticket .match-ticket-indicator::before {
+        font-size: 12px;
     }
 
-
-    /* Spielerlisten unter den jeweiligen Teamnamen */
-
-    .history-team-card.blue .history-player-list {
-        grid-column: 1;
-        grid-row: 3;
+    .match-ticket-campaigns {
+        gap: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
     }
 
-    .history-team-card.red .history-player-list {
-        grid-column: 2;
-        grid-row: 3;
-    }
-
-    .history-player-list {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: flex-start;
-
-        /* Liste so breit wie der längste Name, mittig unter dem Team */
-        justify-self: center;
-        width: fit-content;
-        max-width: 100%;
-        min-width: 0;
-        padding: 8px 5px 10px;
-        gap: 11px;
-
-        background: transparent;
-    }
-
-    .history-player {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-
-        width: 100%;
-        min-width: 0;
-        gap: 8px;
-    }
-
-    /* Links: Name außen, Avatar innen */
-
-    .history-team-card.blue .history-player {
-        flex-direction: row-reverse;
-    }
-
-    .history-team-card.blue .history-player span {
-        text-align: right;
-    }
-
-    /* Rechts: Avatar innen, Name außen */
-
-    .history-team-card.red .history-player {
-        flex-direction: row;
-    }
-
-    .history-team-card.red .history-player span {
-        text-align: left;
-    }
-
-    .history-player img,
-    .history-player-placeholder {
-        width: 29px;
-        height: 29px;
-        flex: 0 0 29px;
-    }
-
-    .history-player span {
-        min-width: 0;
-        font-size: 0.64rem;
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-    }
-
-
-    /* =====================================================
-       MATCH-HISTORY – KAMPAGNENKARTEN
-       Zwei Kampagnen nebeneinander
-    ===================================================== */
-
-    .history-campaign-section {
-        padding: 15px 10px;
-    }
-
-    .history-campaign-section-heading {
-        margin-bottom: 11px;
-        font-size: 0.64rem;
-    }
-
-    .history-campaign-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: 8px;
-    }
-
-    .history-campaign-card {
-        min-width: 0;
-        width: 100%;
-    }
-
-    .history-campaign-header {
-        padding: 8px;
-    }
-
-    .history-campaign-title {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 7px;
-        min-width: 0;
-    }
-
-    .history-campaign-cover,
-    .history-campaign-cover-placeholder {
-        width: 100%;
-        height: 48px;
-        flex: 0 0 48px;
-    }
-
-    .history-campaign-meta {
-        gap: 3px;
-    }
-
-    .history-campaign-meta strong {
-        font-size: 0.68rem;
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-    }
-
-    .history-campaign-meta span {
-        font-size: 0.54rem;
-    }
-
-    .history-campaign-scores {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .match-ticket-campaigns .schedule-preview-campaign,
+    .match-ticket-campaigns .history-campaign-preview {
         gap: 6px;
-        padding: 8px 7px;
+        height: 18px;
     }
 
-    .history-campaign-team-score {
-        min-width: 0;
-        gap: 5px;
+    .match-ticket-campaigns .schedule-preview-cover,
+    .match-ticket-campaigns .schedule-preview-placeholder,
+    .match-ticket-campaigns .history-campaign-preview img,
+    .match-ticket-campaigns .history-campaign-preview-placeholder {
+        width: 26px;
+        height: 17px;
+        flex-basis: 26px;
     }
 
-    .history-campaign-score-heading {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 3px;
+    .match-ticket-campaigns .schedule-preview-name,
+    .match-ticket-campaigns .history-campaign-preview > span:not(.history-campaign-preview-placeholder) {
+        font-size: 0.68rem;
     }
 
-    .history-campaign-score-heading span {
-        max-width: 100%;
-        font-size: 0.53rem;
+    .match-ticket-empty {
+        height: 18px;
+        font-size: 0.66rem;
     }
 
-    .history-campaign-score-heading strong {
+    /* Geöffnete Karten – gilt für anstehende Begegnungen
+       und Match-History gemeinsam */
+
+    .match-duel {
+        grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+        margin: 0 12px 12px;
+        padding: 14px 10px;
+        border-radius: 12px;
+    }
+
+    .match-duel-team {
+        gap: 9px;
+    }
+
+    .match-duel-player {
+        gap: 7px;
+    }
+
+    .match-duel-avatar {
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px;
+    }
+
+    .match-duel-avatar-placeholder {
+        font-size: 0.6rem;
+    }
+
+    .match-duel-name {
+        font-size: 0.69rem;
+    }
+
+    .match-duel-vs {
+        padding: 3px 5px;
+        font-size: 0.62rem;
+        border-radius: 6px;
+    }
+
+    .match-campaign-section {
+        padding: 12px;
+    }
+
+    .match-section-label {
+        margin-bottom: 10px;
+        font-size: 0.56rem;
+    }
+
+    .match-campaign-grid {
+        gap: 8px;
+    }
+
+    .match-campaign {
+        border-radius: 10px;
+    }
+
+    .match-campaign-banner {
+        height: 60px;
+        padding: 7px 9px;
+    }
+
+    .match-campaign-title strong {
         font-size: 0.78rem;
     }
 
-    .history-campaign-progress {
+    .match-campaign-title span {
+        font-size: 0.6rem;
+    }
+
+    .match-campaign-scores {
+        gap: 8px;
+        padding: 9px;
+    }
+
+    .match-campaign-team {
+        font-size: 0.56rem;
+        letter-spacing: 0.8px;
+    }
+
+    .match-campaign-score strong {
+        font-size: 0.94rem;
+    }
+
+    .match-campaign-bar {
         height: 3px;
+        margin-top: 5px;
     }
 
-
-    /* =====================================================
-       KAPITELÜBERSICHT
-       Alle fünf Spalten sichtbar, kein seitliches Scrollen
-    ===================================================== */
-
-    .history-chapter-table {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        overflow: hidden;
+    .match-chapter-row {
+        grid-template-columns: minmax(0, 1fr) 38px 38px;
+        gap: 4px;
+        padding: 6px 9px;
+        font-size: 0.66rem;
     }
 
-    .history-chapter-heading,
-    .history-chapter-row,
-    .history-chapter-total {
-        display: grid;
-
-        grid-template-columns:
-            minmax(0, 1.35fr)
-            minmax(0, 0.55fr)
-            minmax(0, 0.65fr)
-            minmax(0, 0.65fr)
-            minmax(0, 0.55fr);
-
-        align-items: center;
-        gap: 3px;
-
-        width: 100%;
-        min-width: 0;
-        padding: 6px 4px;
+    .match-chapter-head {
+        padding-top: 5px;
+        padding-bottom: 5px;
+        font-size: 0.47rem;
+        letter-spacing: 0.3px;
     }
 
-    .history-chapter-heading {
-        min-height: 29px;
-        font-size: 0.44rem;
-        letter-spacing: 0;
-        line-height: 1.1;
-    }
-
-    .history-chapter-row {
-        min-height: 36px;
+    .match-chapter-name small {
         font-size: 0.53rem;
-        line-height: 1.15;
-    }
-
-    .history-chapter-name {
-        display: flex;
-        min-width: 0;
-        gap: 0;
-    }
-
-    .history-chapter-name img {
-        display: none;
-    }
-
-    .history-chapter-name span {
-        display: block;
-        min-width: 0;
-        overflow: hidden;
-        font-size: 0.53rem;
-        line-height: 1.15;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .history-chapter-total {
-        min-height: 34px;
-        font-size: 0.53rem;
-    }
-
-    .history-chapter-total strong:first-child {
-        font-size: 0.51rem;
     }
 
 
@@ -3192,410 +2321,6 @@ footer {
 
     .schedule-section {
         padding: 35px 15px;
-    }
-
-    .schedule-summary-collapsed {
-        min-height: 180px;
-        padding: 16px 14px 13px;
-        gap: 12px;
-    }
-
-    .schedule-dossier-top {
-        align-items: flex-start;
-        gap: 8px;
-    }
-
-    .schedule-dossier-kicker {
-        font-size: 0.57rem;
-    }
-
-    .schedule-dossier-date {
-        font-size: 0.65rem;
-        text-align: right;
-    }
-
-    .schedule-dossier-watermark {
-        width: 50%;
-        height: 82%;
-        padding: 8px 10px;
-        opacity: 0.09;
-    }
-
-    .schedule-dossier-faceoff {
-        grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
-        gap: 8px;
-        min-height: 58px;
-    }
-
-    .schedule-dossier-team strong {
-        font-size: 0.78rem;
-    }
-
-    .schedule-dossier-vs {
-        font-size: 0.78rem;
-    }
-
-    .schedule-dossier-footer {
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .schedule-dossier-campaigns {
-        flex: 1 1 100%;
-        order: 1;
-        gap: 10px;
-    }
-
-    .schedule-campaign-count {
-        order: 0;
-    }
-
-    .schedule-preview-cover,
-    .schedule-preview-placeholder {
-        width: 42px;
-        height: 28px;
-        flex-basis: 42px;
-    }
-
-    .schedule-preview-name {
-        font-size: 0.62rem;
-    }
-
-    .schedule-expand-indicator {
-        margin-left: auto;
-    }
-
-
-    /* =====================================================
-       ANSTEHENDE BEGEGNUNGEN – GEÖFFNETE KARTEN
-    ===================================================== */
-
-    .schedule-match-card[open] .schedule-match-summary {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 18px 8px;
-    }
-
-    .schedule-match-card[open] .schedule-summary-collapsed {
-        display: block;
-        grid-column: 1;
-        grid-row: 1;
-        min-height: 0;
-        padding: 0;
-        overflow: visible;
-    }
-
-    .schedule-match-card[open] .schedule-dossier-watermarks,
-    .schedule-match-card[open] .schedule-dossier-faceoff,
-    .schedule-match-card[open] .schedule-dossier-footer,
-    .schedule-match-card[open] .schedule-dossier-date {
-        display: none;
-    }
-
-    .schedule-match-card[open] .schedule-dossier-top {
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-    }
-
-    .schedule-match-card[open] .schedule-dossier-kicker {
-        max-width: 150px;
-        font-size: 0.62rem;
-        line-height: 1.35;
-        letter-spacing: 0.9px;
-    }
-
-    .schedule-match-card[open] .schedule-summary-open-label {
-        display: flex;
-        grid-column: 2;
-        grid-row: 1;
-        justify-content: flex-end;
-        align-items: center;
-    }
-
-    .schedule-match-card[open] .schedule-expand-indicator {
-        width: 30px;
-        height: 30px;
-        flex-basis: 30px;
-        margin: 0;
-    }
-
-
-    /* Gemeinsame Teamfläche mit durchgehendem Farbverlauf */
-
-    .schedule-match-teams {
-        position: relative;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto auto auto;
-
-        align-items: stretch;
-        column-gap: 24px;
-        row-gap: 0;
-
-        margin: 12px;
-        padding: 12px 12px 14px;
-
-        overflow: hidden;
-
-        background: linear-gradient(
-            110deg,
-            rgba(0, 102, 185, 0.20) 0%,
-            rgba(20, 20, 20, 0.94) 50%,
-            rgba(138, 0, 0, 0.20) 100%
-        );
-
-        border: 1px solid var(--color-border);
-        border-radius: 13px;
-    }
-
-    .schedule-team-card.blue,
-    .schedule-team-card.red,
-    .schedule-expanded-center {
-        display: contents;
-    }
-
-
-    /* Datum oben mittig */
-
-    .schedule-expanded-date {
-        grid-column: 1 / -1;
-        grid-row: 1;
-
-        justify-self: center;
-        align-self: center;
-
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
-
-        width: auto;
-        min-height: 34px;
-        margin: 0 0 12px;
-        padding: 5px 13px;
-        gap: 6px;
-
-        background: rgba(255, 91, 0, 0.12);
-        border: 1px solid rgba(255, 91, 0, 0.4);
-        border-radius: 9px;
-    }
-
-    .schedule-expanded-date strong {
-        font-size: 1rem;
-        line-height: 1;
-    }
-
-    .schedule-expanded-date span {
-        font-size: 0.72rem;
-    }
-
-    .schedule-expanded-date small {
-        font-size: 0.65rem;
-    }
-
-
-    /* Teamlogos und Teamnamen */
-
-    .schedule-team-card.blue .schedule-team-header {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    .schedule-team-card.red .schedule-team-header {
-        grid-column: 2;
-        grid-row: 2;
-    }
-
-    .schedule-team-header {
-        position: relative;
-        z-index: 2;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-
-        width: 100%;
-        min-width: 0;
-        min-height: 82px;
-
-        gap: 5px;
-        padding: 5px 4px 10px;
-
-        text-align: center;
-    }
-
-    .schedule-team-logo,
-    .schedule-team-logo-placeholder {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-        object-fit: contain;
-    }
-
-    .schedule-team-name {
-        font-size: 0.76rem;
-        line-height: 1.2;
-        text-align: center;
-        overflow-wrap: anywhere;
-    }
-
-    /* VS sitzt zwischen den beiden Teamlogos */
-
-    .schedule-expanded-vs {
-        position: absolute;
-        z-index: 4;
-
-        top: 91px;
-        left: 50%;
-
-        padding: 5px 11px;
-
-        color: #fff;
-        background: #151515;
-
-        border: 1px solid var(--color-orange);
-        border-radius: 8px;
-
-        font-size: 0.82rem;
-        font-weight: 900;
-        letter-spacing: 1px;
-
-        transform: translate(-50%, -50%);
-    }
-
-
-    /* Spielerlisten direkt unter dem jeweiligen Team */
-
-    .schedule-team-card.blue .schedule-player-list {
-        grid-column: 1;
-        grid-row: 3;
-    }
-
-    .schedule-team-card.red .schedule-player-list {
-        grid-column: 2;
-        grid-row: 3;
-    }
-
-    .schedule-player-list {
-        position: relative;
-        z-index: 1;
-
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        justify-content: flex-start;
-
-        /* Liste so breit wie der längste Name, mittig unter dem Team */
-        justify-self: center;
-        width: fit-content;
-        max-width: 100%;
-        min-width: 0;
-        padding: 8px 5px 10px;
-        gap: 12px;
-
-        background: transparent;
-        border: 0;
-        border-radius: 0;
-    }
-
-    /* Linkes Team: Name außen, Avatar innen */
-
-    .schedule-team-card.blue .schedule-player {
-        display: flex;
-        flex-direction: row-reverse;
-        justify-content: flex-start;
-        align-items: center;
-
-        width: 100%;
-        min-width: 0;
-        gap: 8px;
-    }
-
-    .schedule-team-card.blue .schedule-player span {
-        text-align: right;
-    }
-
-    /* Rechtes Team: Avatar innen, Name außen */
-
-    .schedule-team-card.red .schedule-player {
-        display: flex;
-        flex-direction: row;
-        justify-content: flex-start;
-        align-items: center;
-
-        width: 100%;
-        min-width: 0;
-        gap: 8px;
-    }
-
-    .schedule-team-card.red .schedule-player span {
-        text-align: left;
-    }
-
-    .schedule-player img,
-    .schedule-player-placeholder {
-        width: 29px;
-        height: 29px;
-        flex: 0 0 29px;
-        object-fit: cover;
-    }
-
-    .schedule-player span {
-        min-width: 0;
-        font-size: 0.64rem;
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-    }
-
-
-    /* =====================================================
-       KAMPAGNENÜBERSICHT – ANSTEHENDE BEGEGNUNGEN
-    ===================================================== */
-
-    .schedule-match-campaigns {
-        padding: 16px 14px;
-    }
-
-    .schedule-campaign-heading {
-        margin-bottom: 10px;
-        font-size: 0.64rem;
-    }
-
-    .schedule-campaign-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 9px;
-    }
-
-    .schedule-campaign-card {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        min-width: 0;
-        padding: 8px;
-    }
-
-    .schedule-campaign-cover,
-    .schedule-campaign-placeholder {
-        width: 100%;
-        height: 58px;
-        flex: 0 0 58px;
-    }
-
-    .schedule-campaign-info {
-        min-width: 0;
-    }
-
-    .schedule-campaign-info strong {
-        display: block;
-        font-size: 0.72rem;
-        line-height: 1.25;
-        overflow-wrap: anywhere;
     }
 }
 
@@ -3614,261 +2339,61 @@ footer {
     }
 
     .ranking-row {
-        grid-template-columns: 26px minmax(0, 1fr) 42px;
-        gap: 8px 6px;
-        padding: 14px 10px;
-    }
-
-    .ranking-team {
-        grid-template-columns: 52px minmax(0, 1fr);
-        gap: 7px;
+        grid-template-columns: 26px 44px minmax(0, 1fr) auto;
+        column-gap: 8px;
+        padding: 14px 12px;
     }
 
     .ranking-team-logo {
-        width: 52px;
-        height: 52px;
-        flex-basis: 52px;
+        width: 44px;
+        height: 44px;
+        flex-basis: 44px;
     }
 
     .ranking-team-info > strong {
-        font-size: 0.78rem;
-        margin-bottom: 8px;
+        font-size: 0.88rem;
     }
 
     .ranking-player-list {
-        column-gap: 5px;
+        column-gap: 8px;
         row-gap: 8px;
-    }
-
-    .ranking-player {
-        gap: 4px;
     }
 
     .ranking-player img,
     .ranking-player-placeholder {
-        width: 25px;
-        height: 25px;
-        flex-basis: 25px;
+        width: 24px;
+        height: 24px;
+        flex-basis: 24px;
     }
 
     .ranking-player span {
-        font-size: 0.58rem;
-    }
-
-    .ranking-games {
-        margin-left: 59px;
-    }
-
-    .ranking-games strong {
-        font-size: 0.76rem;
-    }
-
-    .ranking-games span {
-        font-size: 0.58rem;
+        font-size: 0.7rem;
     }
 
     .ranking-points {
-        font-size: 0.82rem;
+        font-size: 1.1rem;
     }
-
-    .ranking-points span {
-        font-size: 0.5rem;
-    }
-
 
     /* =====================================================
        MATCH-HISTORY – GESCHLOSSENE KARTEN
     ===================================================== */
 
-    .history-match-collapsed {
-        min-height: 165px;
-        padding: 14px 12px 12px;
+    /* Geschlossene Karten (Ticket) */
+    .match-ticket-date {
+        width: 58px;
+        flex-basis: 58px;
     }
 
-    .history-match-faceoff {
-        grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
-        gap: 6px;
+    .match-ticket-date strong {
+        font-size: 1.5rem;
     }
 
-    .history-match-team > strong {
-        font-size: 0.72rem;
+    .match-ticket-name {
+        font-size: 0.74rem;
     }
 
-    .history-match-total {
-        font-size: 0.78rem;
-    }
-
-    .history-match-total small {
-        font-size: 0.48rem;
-    }
-
-    .history-match-vs {
-        font-size: 0.72rem;
-    }
-
-    .history-campaign-preview-list {
-        gap: 8px;
-    }
-
-    .history-campaign-preview {
-        gap: 5px;
-    }
-
-    .history-campaign-preview span {
-        font-size: 0.58rem;
-    }
-
-
-    /* =====================================================
-       MATCH-HISTORY – TEAMANSICHT
-    ===================================================== */
-
-    .history-match-teams {
-        column-gap: 18px;
-        margin: 10px;
-        padding: 10px 8px 12px;
-    }
-
-    .history-expanded-date {
-        min-height: 31px;
-        padding: 4px 10px;
-        margin-bottom: 10px;
-        gap: 5px;
-    }
-
-    .history-expanded-date strong {
-        font-size: 0.9rem;
-    }
-
-    .history-expanded-date span {
-        font-size: 0.65rem;
-    }
-
-    .history-expanded-date small {
-        font-size: 0.58rem;
-    }
-
-    .history-team-header {
-        min-height: 74px;
-    }
-
-    .history-team-logo,
-    .history-team-logo-placeholder {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
-    }
-
-    .history-team-title > strong {
-        font-size: 0.68rem;
-    }
-
-    .history-team-total {
-        font-size: 0.73rem;
-    }
-
-    .history-team-total small {
-        font-size: 0.45rem;
-    }
-
-    .history-player-list {
-        padding: 7px 3px 9px;
-        gap: 10px;
-    }
-
-    .history-player img,
-    .history-player-placeholder {
-        width: 26px;
-        height: 26px;
-        flex-basis: 26px;
-    }
-
-    .history-player span {
-        font-size: 0.59rem;
-    }
-
-
-    /* =====================================================
-       MATCH-HISTORY – KAMPAGNEN UND PUNKTE
-    ===================================================== */
-
-    .history-campaign-section {
-        padding: 14px 8px;
-    }
-
-    .history-campaign-grid {
-        gap: 6px;
-    }
-
-    .history-campaign-header {
-        padding: 7px;
-    }
-
-    .history-campaign-cover,
-    .history-campaign-cover-placeholder {
-        height: 43px;
-        flex-basis: 43px;
-    }
-
-    .history-campaign-meta strong {
-        font-size: 0.63rem;
-    }
-
-    .history-campaign-meta span {
-        font-size: 0.5rem;
-    }
-
-    .history-campaign-scores {
-        gap: 5px;
-        padding: 7px 6px;
-    }
-
-    .history-campaign-score-heading span {
-        font-size: 0.49rem;
-    }
-
-    .history-campaign-score-heading strong {
-        font-size: 0.72rem;
-    }
-
-
-    /* Kapitelübersicht ohne horizontales Scrollen */
-
-    .history-chapter-heading,
-    .history-chapter-row,
-    .history-chapter-total {
-        grid-template-columns:
-            minmax(0, 1.3fr)
-            minmax(0, 0.53fr)
-            minmax(0, 0.6fr)
-            minmax(0, 0.6fr)
-            minmax(0, 0.5fr);
-
-        gap: 2px;
-        padding: 5px 3px;
-    }
-
-    .history-chapter-heading {
-        min-height: 26px;
-        font-size: 0.4rem;
-    }
-
-    .history-chapter-row {
-        min-height: 32px;
-        font-size: 0.48rem;
-    }
-
-    .history-chapter-name span {
-        font-size: 0.48rem;
-    }
-
-    .history-chapter-total {
-        min-height: 30px;
-        font-size: 0.48rem;
-    }
-
-    .history-chapter-total strong:first-child {
-        font-size: 0.46rem;
+    .match-ticket-score {
+        font-size: 0.96rem;
     }
 
 
@@ -3878,147 +2403,6 @@ footer {
 
     .schedule-section {
         padding: 32px 12px;
-    }
-
-    .schedule-summary-collapsed {
-        min-height: 165px;
-        padding: 14px 12px 12px;
-        gap: 10px;
-    }
-
-    .schedule-dossier-kicker {
-        font-size: 0.54rem;
-    }
-
-    .schedule-dossier-date {
-        font-size: 0.6rem;
-    }
-
-    .schedule-dossier-faceoff {
-        grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
-        gap: 6px;
-        min-height: 54px;
-    }
-
-    .schedule-dossier-team strong {
-        font-size: 0.72rem;
-    }
-
-    .schedule-dossier-vs {
-        font-size: 0.72rem;
-    }
-
-    .schedule-dossier-footer {
-        gap: 8px;
-    }
-
-    .schedule-dossier-campaigns {
-        gap: 8px;
-    }
-
-    .schedule-preview-cover,
-    .schedule-preview-placeholder {
-        width: 38px;
-        height: 25px;
-        flex-basis: 38px;
-    }
-
-    .schedule-preview-name {
-        font-size: 0.57rem;
-    }
-
-
-    /* =====================================================
-       ANSTEHENDE BEGEGNUNGEN – TEAMANSICHT
-    ===================================================== */
-
-    .schedule-match-teams {
-        column-gap: 18px;
-        margin: 10px;
-        padding: 10px 8px 12px;
-    }
-
-    .schedule-expanded-date {
-        min-height: 31px;
-        margin-bottom: 10px;
-        padding: 4px 10px;
-        gap: 5px;
-    }
-
-    .schedule-expanded-date strong {
-        font-size: 0.9rem;
-    }
-
-    .schedule-expanded-date span {
-        font-size: 0.65rem;
-    }
-
-    .schedule-expanded-date small {
-        font-size: 0.58rem;
-    }
-
-    .schedule-team-header {
-        min-height: 74px;
-        padding: 4px 5px 8px;
-    }
-
-    .schedule-team-logo,
-    .schedule-team-logo-placeholder {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
-    }
-
-    .schedule-team-name {
-        font-size: 0.68rem;
-    }
-
-    .schedule-expanded-vs {
-        top: 83px;
-        font-size: 0.76rem;
-    }
-
-    .schedule-player-list {
-        padding: 7px 3px 9px;
-        gap: 10px;
-    }
-
-    .schedule-player img,
-    .schedule-player-placeholder {
-        width: 26px;
-        height: 26px;
-        flex-basis: 26px;
-    }
-
-    .schedule-player span {
-        font-size: 0.59rem;
-    }
-
-
-    /* =====================================================
-       ANSTEHENDE BEGEGNUNGEN – KAMPAGNEN
-    ===================================================== */
-
-    .schedule-match-campaigns {
-        padding: 14px 10px;
-    }
-
-    .schedule-campaign-grid {
-        gap: 7px;
-    }
-
-    .schedule-campaign-card {
-        padding: 7px;
-    }
-
-    .schedule-campaign-cover,
-    .schedule-campaign-placeholder {
-        height: 50px;
-        flex-basis: 50px;
-    }
-
-    .schedule-campaign-info strong {
-        font-size: 0.65rem;
     }
 
 
@@ -4109,36 +2493,25 @@ footer {
 
 
     /* Rangliste */
-
     .ranking-row {
-        grid-template-columns: 25px minmax(0, 1fr) 42px;
-        gap: 8px 5px;
-        padding: 14px 9px;
-    }
-
-    .ranking-team {
-        grid-template-columns: 48px minmax(0, 1fr);
-        gap: 6px;
+        grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+        column-gap: 7px;
+        padding: 14px 10px;
     }
 
     .ranking-team-logo {
-        width: 48px;
-        height: 48px;
-        flex-basis: 48px;
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
     }
 
     .ranking-team-info > strong {
-        font-size: 0.76rem;
-        margin-bottom: 8px;
+        font-size: 0.82rem;
     }
 
     .ranking-player-list {
-        column-gap: 4px;
+        column-gap: 6px;
         row-gap: 8px;
-    }
-
-    .ranking-player {
-        gap: 4px;
     }
 
     .ranking-player img,
@@ -4149,364 +2522,96 @@ footer {
     }
 
     .ranking-player span {
-        font-size: 0.55rem;
-    }
-
-    .ranking-games {
-        margin-left: 54px;
+        font-size: 0.66rem;
     }
 
     .ranking-games strong {
-        font-size: 0.74rem;
-    }
-
-    .ranking-games span {
-        font-size: 0.58rem;
-    }
-
-    .ranking-points {
-        font-size: 0.78rem;
-    }
-
-    .ranking-points span {
-        font-size: 0.5rem;
-    }
-
-
-    /* Match-History – geschlossene Karten */
-
-    .history-match-faceoff {
-        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
-        gap: 5px;
-    }
-
-    .history-match-team > strong {
-        font-size: 0.67rem;
-    }
-
-    .history-match-total {
         font-size: 0.72rem;
     }
 
-    .history-match-total small {
-        font-size: 0.43rem;
-    }
-
-    .history-match-vs {
-        font-size: 0.68rem;
-    }
-
-    .history-campaign-preview-list {
-        gap: 7px;
-    }
-
-    .history-campaign-preview {
-        gap: 4px;
-    }
-
-    .history-campaign-preview span {
-        font-size: 0.54rem;
-    }
-
-
-    /* Match-History – Teamansicht */
-
-    .history-match-teams {
-        column-gap: 12px;
-        margin: 8px;
-        padding: 9px 6px 10px;
-    }
-
-    .history-expanded-date {
-        min-height: 29px;
-        padding: 4px 7px;
-        margin-bottom: 8px;
-        gap: 4px;
-    }
-
-    .history-expanded-date strong {
-        font-size: 0.82rem;
-    }
-
-    .history-expanded-date span {
-        font-size: 0.58rem;
-    }
-
-    .history-expanded-date small {
-        font-size: 0.52rem;
-    }
-
-    .history-team-header {
-        min-height: 66px;
-        gap: 4px;
-    }
-
-    .history-team-logo,
-    .history-team-logo-placeholder {
-        width: 35px;
-        height: 35px;
-        flex-basis: 35px;
-    }
-
-    .history-team-title > strong {
-        font-size: 0.61rem;
-    }
-
-    .history-team-total {
-        font-size: 0.67rem;
-    }
-
-    .history-team-total small {
-        font-size: 0.4rem;
-    }
-
-    .history-player-list {
-        padding: 6px 2px 8px;
-        gap: 8px;
-    }
-
-    .history-player {
-        gap: 4px;
-    }
-
-    .history-player img,
-    .history-player-placeholder {
-        width: 23px;
-        height: 23px;
-        flex-basis: 23px;
-    }
-
-    .history-player span {
-        font-size: 0.53rem;
-    }
-
-
-    /* Match-History – Kampagnen */
-
-    .history-campaign-section {
-        padding: 12px 7px;
-    }
-
-    .history-campaign-grid {
-        gap: 5px;
-    }
-
-    .history-campaign-header {
-        padding: 6px;
-    }
-
-    .history-campaign-cover,
-    .history-campaign-cover-placeholder {
-        height: 39px;
-        flex-basis: 39px;
-    }
-
-    .history-campaign-meta strong {
-        font-size: 0.59rem;
-    }
-
-    .history-campaign-meta span {
-        font-size: 0.48rem;
-    }
-
-    .history-campaign-scores {
-        gap: 4px;
-        padding: 6px 5px;
-    }
-
-    .history-campaign-score-heading span {
-        font-size: 0.45rem;
-    }
-
-    .history-campaign-score-heading strong {
-        font-size: 0.65rem;
-    }
-
-
-    /* Kapitelübersicht – schmalste Displays */
-
-    .history-chapter-heading,
-    .history-chapter-row,
-    .history-chapter-total {
-        grid-template-columns:
-            minmax(0, 1.2fr)
-            minmax(0, 0.52fr)
-            minmax(0, 0.57fr)
-            minmax(0, 0.57fr)
-            minmax(0, 0.47fr);
-
-        gap: 2px;
-        padding: 5px 3px;
-    }
-
-    .history-chapter-heading {
-        min-height: 25px;
-        font-size: 0.38rem;
-    }
-
-    .history-chapter-row {
-        min-height: 30px;
-        font-size: 0.46rem;
-    }
-
-    .history-chapter-name span {
-        font-size: 0.46rem;
-    }
-
-    .history-chapter-total {
-        min-height: 29px;
-        font-size: 0.46rem;
-    }
-
-    .history-chapter-total strong:first-child {
-        font-size: 0.44rem;
-    }
-
-
-    /* Anstehende Begegnungen – geschlossene Karten */
-
-    .schedule-summary-collapsed {
-        padding: 13px 10px 11px;
-        gap: 9px;
-    }
-
-    .schedule-dossier-kicker {
-        font-size: 0.5rem;
-        letter-spacing: 0.9px;
-    }
-
-    .schedule-dossier-date {
-        font-size: 0.56rem;
-    }
-
-    .schedule-dossier-faceoff {
-        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
-        gap: 5px;
-        min-height: 50px;
-    }
-
-    .schedule-dossier-team strong {
-        font-size: 0.66rem;
-    }
-
-    .schedule-dossier-vs {
-        font-size: 0.66rem;
-    }
-
-    .schedule-dossier-footer {
-        gap: 6px;
-    }
-
-    .schedule-dossier-campaigns {
-        gap: 6px;
-    }
-
-    .schedule-preview-cover,
-    .schedule-preview-placeholder {
-        width: 34px;
-        height: 23px;
-        flex-basis: 34px;
-    }
-
-    .schedule-preview-name {
-        font-size: 0.52rem;
-    }
-
-
-    /* Anstehende Begegnungen – Teamansicht */
-
-    .schedule-match-teams {
-        column-gap: 12px;
-        margin: 8px;
-        padding: 8px 6px 10px;
-    }
-
-    .schedule-expanded-date {
-        min-height: 29px;
-        padding: 4px 8px;
-        margin-bottom: 8px;
-        gap: 4px;
-    }
-
-    .schedule-expanded-date strong {
-        font-size: 0.82rem;
-    }
-
-    .schedule-expanded-date span {
+    .ranking-games span {
         font-size: 0.6rem;
     }
 
-    .schedule-expanded-date small {
-        font-size: 0.53rem;
+    .ranking-points {
+        font-size: 1rem;
     }
 
-    .schedule-team-header {
-        min-height: 66px;
-        gap: 4px;
-        padding: 3px 4px 7px;
+    /* Match-History – geschlossene Karten */
+
+    /* Geschlossene Karten (Ticket) */
+    .match-ticket-date {
+        width: 54px;
+        flex-basis: 54px;
     }
 
-    .schedule-team-logo,
-    .schedule-team-logo-placeholder {
-        width: 35px;
-        height: 35px;
-        flex-basis: 35px;
+    .match-ticket-date strong {
+        font-size: 1.4rem;
     }
 
-    .schedule-team-name {
-        font-size: 0.61rem;
+    .match-ticket-date span {
+        font-size: 0.62rem;
     }
 
-    .schedule-expanded-vs {
-        top: 77px;
-        padding: 4px 9px;
-        font-size: 0.7rem;
+    .match-ticket-main {
+        padding: 9px 9px 9px 10px;
     }
 
-    .schedule-player-list {
-        padding: 6px 2px 8px;
+    .match-ticket-top {
         gap: 8px;
     }
 
-    .schedule-player {
-        gap: 4px;
+    .match-ticket-team {
+        gap: 7px;
     }
 
-    .schedule-player img,
-    .schedule-player-placeholder {
-        width: 23px;
-        height: 23px;
-        flex-basis: 23px;
+    .match-ticket-logo {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
     }
 
-    .schedule-player span {
-        font-size: 0.53rem;
+    .match-ticket-name {
+        font-size: 0.7rem;
     }
 
+    .match-ticket-score {
+        min-width: 40px;
+        font-size: 0.92rem;
+    }
 
-    /* Anstehende Begegnungen – Kampagnen */
+    .match-ticket-campaigns {
+        gap: 8px;
+    }
 
-    .schedule-match-campaigns {
+    .match-ticket-campaigns .schedule-preview-cover,
+    .match-ticket-campaigns .schedule-preview-placeholder,
+    .match-ticket-campaigns .history-campaign-preview img,
+    .match-ticket-campaigns .history-campaign-preview-placeholder {
+        width: 24px;
+        height: 16px;
+        flex-basis: 24px;
+    }
+
+    .match-ticket-campaigns .schedule-preview-name,
+    .match-ticket-campaigns .history-campaign-preview > span:not(.history-campaign-preview-placeholder) {
+        font-size: 0.64rem;
+    }
+
+    /* Geöffnete Karten */
+
+    .match-duel {
+        grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
         padding: 12px 8px;
     }
 
-    .schedule-campaign-grid {
-        gap: 5px;
+    .match-duel-name {
+        font-size: 0.66rem;
     }
 
-    .schedule-campaign-card {
-        padding: 6px;
-        gap: 6px;
-    }
-
-    .schedule-campaign-cover,
-    .schedule-campaign-placeholder {
-        height: 44px;
-        flex-basis: 44px;
-    }
-
-    .schedule-campaign-info strong {
-        font-size: 0.59rem;
+    .match-chapter-row {
+        grid-template-columns: minmax(0, 1fr) 36px 36px;
+        padding: 6px 8px;
     }
 
 
@@ -4593,35 +2698,24 @@ footer {
     ===================================================== */
 
     .ranking-row {
-        grid-template-columns: 25px minmax(0, 1fr) 42px;
-        gap: 8px 5px;
-        padding: 14px 9px;
-    }
-
-    .ranking-team {
-        grid-template-columns: 48px minmax(0, 1fr);
-        gap: 6px;
+        grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+        column-gap: 7px;
+        padding: 14px 10px;
     }
 
     .ranking-team-logo {
-        width: 48px;
-        height: 48px;
-        flex-basis: 48px;
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
     }
 
     .ranking-team-info > strong {
-        font-size: 0.76rem;
-        margin-bottom: 8px;
+        font-size: 0.82rem;
     }
 
     .ranking-player-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 4px;
+        column-gap: 6px;
         row-gap: 8px;
-    }
-
-    .ranking-player {
-        gap: 4px;
     }
 
     .ranking-player img,
@@ -4632,399 +2726,82 @@ footer {
     }
 
     .ranking-player span {
-        font-size: 0.55rem;
-    }
-
-    .ranking-games {
-        margin-left: 54px;
+        font-size: 0.66rem;
     }
 
     .ranking-games strong {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
     }
 
     .ranking-games span {
-        font-size: 0.58rem;
+        font-size: 0.6rem;
     }
 
     .ranking-points {
-        font-size: 0.78rem;
+        font-size: 1rem;
     }
-
-    .ranking-points span {
-        font-size: 0.5rem;
-    }
-
 
     /* =====================================================
        MATCH-HISTORY – GESCHLOSSENE KARTEN
     ===================================================== */
 
-    .history-match-collapsed {
-        padding: 13px 10px 11px;
-        gap: 9px;
+    /* Geschlossene Karten (Ticket) */
+    .match-ticket-date {
+        width: 54px;
+        flex-basis: 54px;
     }
 
-    .history-match-kicker {
-        font-size: 0.5rem;
+    .match-ticket-date strong {
+        font-size: 1.4rem;
     }
 
-    .history-match-faceoff {
-        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
-        gap: 5px;
+    .match-ticket-date span {
+        font-size: 0.62rem;
     }
 
-    .history-match-team > strong {
-        font-size: 0.67rem;
+    .match-ticket-main {
+        padding: 9px 9px 9px 10px;
     }
 
-    .history-match-total {
-        font-size: 0.72rem;
+    .match-ticket-top {
+        gap: 8px;
     }
 
-    .history-match-total small {
-        font-size: 0.43rem;
-    }
-
-    .history-match-vs {
-        font-size: 0.68rem;
-    }
-
-    .history-campaign-preview-list {
+    .match-ticket-team {
         gap: 7px;
     }
 
-    .history-campaign-preview {
-        gap: 4px;
+    .match-ticket-logo {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
     }
 
-    .history-campaign-preview span {
-        font-size: 0.54rem;
-    }
-
-
-    /* =====================================================
-       MATCH-HISTORY – GEÖFFNETE TEAMANSICHT
-    ===================================================== */
-
-    .history-match-teams {
-        column-gap: 8px;
-        margin: 8px;
-        padding: 9px 5px 10px;
-    }
-
-    .history-expanded-center {
-        gap: 6px;
-        padding-bottom: 4px;
-    }
-
-    .history-expanded-date {
-        min-height: 29px;
-        padding: 4px 7px;
-        margin-bottom: 7px;
-        gap: 4px;
-    }
-
-    .history-expanded-date strong {
-        font-size: 0.82rem;
-    }
-
-    .history-expanded-date span {
-        font-size: 0.58rem;
-    }
-
-    .history-expanded-date small {
-        font-size: 0.52rem;
-    }
-
-    .history-expanded-vs {
-        font-size: 0.68rem;
-    }
-
-    .history-team-header {
-        min-height: 66px;
-        gap: 4px;
-        padding: 3px 3px 7px;
-        margin-bottom: 8px;
-    }
-
-    .history-team-logo,
-    .history-team-logo-placeholder {
-        width: 35px;
-        height: 35px;
-        flex-basis: 35px;
-    }
-
-    .history-team-title > strong {
-        font-size: 0.61rem;
-    }
-
-    .history-team-total {
-        font-size: 0.67rem;
-    }
-
-    .history-team-total small {
-        font-size: 0.4rem;
-    }
-
-    .history-player-list {
-        padding: 5px 1px 7px;
-        gap: 8px;
-    }
-
-    .history-player {
-        gap: 4px;
-    }
-
-    .history-player img,
-    .history-player-placeholder {
-        width: 23px;
-        height: 23px;
-        flex-basis: 23px;
-    }
-
-    .history-player span {
-        font-size: 0.53rem;
-    }
-
-
-    /* =====================================================
-       MATCH-HISTORY – KAMPAGNEN
-    ===================================================== */
-
-    .history-campaign-section {
-        padding: 12px 6px;
-    }
-
-    .history-campaign-grid {
-        gap: 5px;
-    }
-
-    .history-campaign-header {
-        padding: 6px;
-    }
-
-    .history-campaign-cover,
-    .history-campaign-cover-placeholder {
-        height: 39px;
-        flex-basis: 39px;
-    }
-
-    .history-campaign-meta strong {
-        font-size: 0.59rem;
-    }
-
-    .history-campaign-meta span {
-        font-size: 0.48rem;
-    }
-
-    .history-campaign-scores {
-        gap: 4px;
-        padding: 6px 5px;
-    }
-
-    .history-campaign-score-heading span {
-        font-size: 0.45rem;
-    }
-
-    .history-campaign-score-heading strong {
-        font-size: 0.65rem;
-    }
-
-
-    /* =====================================================
-       KAPITELÜBERSICHT
-       Keine seitliche Scrollbewegung
-    ===================================================== */
-
-    .history-chapter-heading,
-    .history-chapter-row,
-    .history-chapter-total {
-        grid-template-columns:
-            minmax(0, 1.2fr)
-            minmax(0, 0.52fr)
-            minmax(0, 0.57fr)
-            minmax(0, 0.57fr)
-            minmax(0, 0.47fr);
-
-        gap: 2px;
-        padding: 5px 3px;
-    }
-
-    .history-chapter-heading {
-        min-height: 25px;
-        font-size: 0.38rem;
-    }
-
-    .history-chapter-row {
-        min-height: 30px;
-        font-size: 0.46rem;
-    }
-
-    .history-chapter-name span {
-        font-size: 0.46rem;
-    }
-
-    .history-chapter-total {
-        min-height: 29px;
-        font-size: 0.46rem;
-    }
-
-    .history-chapter-total strong:first-child {
-        font-size: 0.44rem;
-    }
-
-
-    /* =====================================================
-       ANSTEHENDE BEGEGNUNGEN – GESCHLOSSENE KARTEN
-    ===================================================== */
-
-    .schedule-summary-collapsed {
-        padding: 13px 10px 11px;
-        gap: 9px;
-    }
-
-    .schedule-dossier-kicker {
-        font-size: 0.5rem;
-        letter-spacing: 0.9px;
-    }
-
-    .schedule-dossier-date {
-        font-size: 0.56rem;
-    }
-
-    .schedule-dossier-faceoff {
-        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
-        gap: 5px;
-        min-height: 50px;
-    }
-
-    .schedule-dossier-team strong {
-        font-size: 0.66rem;
-    }
-
-    .schedule-dossier-vs {
-        font-size: 0.66rem;
-    }
-
-    .schedule-dossier-footer {
-        gap: 6px;
-    }
-
-    .schedule-dossier-campaigns {
-        gap: 6px;
-    }
-
-    .schedule-preview-cover,
-    .schedule-preview-placeholder {
-        width: 34px;
-        height: 23px;
-        flex-basis: 34px;
-    }
-
-    .schedule-preview-name {
-        font-size: 0.52rem;
-    }
-
-
-    /* =====================================================
-       ANSTEHENDE BEGEGNUNGEN – GEÖFFNETE TEAMANSICHT
-    ===================================================== */
-
-    .schedule-match-teams {
-        column-gap: 8px;
-        margin: 8px;
-        padding: 8px 5px 10px;
-    }
-
-    .schedule-expanded-date {
-        min-height: 29px;
-        padding: 4px 8px;
-        margin-bottom: 7px;
-        gap: 4px;
-    }
-
-    .schedule-expanded-date strong {
-        font-size: 0.82rem;
-    }
-
-    .schedule-expanded-date span {
-        font-size: 0.6rem;
-    }
-
-    .schedule-expanded-date small {
-        font-size: 0.53rem;
-    }
-
-    .schedule-team-header {
-        min-height: 66px;
-        gap: 4px;
-        padding: 3px 3px 7px;
-    }
-
-    .schedule-team-logo,
-    .schedule-team-logo-placeholder {
-        width: 35px;
-        height: 35px;
-        flex-basis: 35px;
-    }
-
-    .schedule-team-name {
-        font-size: 0.61rem;
-    }
-
-    .schedule-expanded-vs {
-        top: 77px;
-        padding: 4px 9px;
+    .match-ticket-name {
         font-size: 0.7rem;
     }
 
-    .schedule-player-list {
-        padding: 5px 1px 7px;
+    .match-ticket-score {
+        min-width: 40px;
+        font-size: 0.92rem;
+    }
+
+    .match-ticket-campaigns {
         gap: 8px;
     }
 
-    .schedule-player {
-        gap: 4px;
+    .match-ticket-campaigns .schedule-preview-cover,
+    .match-ticket-campaigns .schedule-preview-placeholder,
+    .match-ticket-campaigns .history-campaign-preview img,
+    .match-ticket-campaigns .history-campaign-preview-placeholder {
+        width: 24px;
+        height: 16px;
+        flex-basis: 24px;
     }
 
-    .schedule-player img,
-    .schedule-player-placeholder {
-        width: 23px;
-        height: 23px;
-        flex-basis: 23px;
-    }
-
-    .schedule-player span {
-        font-size: 0.53rem;
-    }
-
-
-    /* =====================================================
-       ANSTEHENDE BEGEGNUNGEN – KAMPAGNEN
-    ===================================================== */
-
-    .schedule-match-campaigns {
-        padding: 12px 8px;
-    }
-
-    .schedule-campaign-grid {
-        gap: 5px;
-    }
-
-    .schedule-campaign-card {
-        padding: 6px;
-        gap: 6px;
-    }
-
-    .schedule-campaign-cover,
-    .schedule-campaign-placeholder {
-        height: 44px;
-        flex-basis: 44px;
-    }
-
-    .schedule-campaign-info strong {
-        font-size: 0.59rem;
+    .match-ticket-campaigns .schedule-preview-name,
+    .match-ticket-campaigns .history-campaign-preview > span:not(.history-campaign-preview-placeholder) {
+        font-size: 0.64rem;
     }
 
 

@@ -124,6 +124,54 @@ function getTeamLogo(team) {
 
 }
 
+// Kleines Teamlogo für die geschlossenen Ticket-Karten.
+// Ohne Logo erscheint der Anfangsbuchstabe als Platzhalter.
+function renderTicketLogo(logoPath, teamName) {
+    const name = teamName || "Team";
+
+    if (logoPath) {
+        return `
+            <img
+                class="match-ticket-logo"
+                src="${escapeHTML(logoPath)}"
+                alt=""
+                loading="lazy"
+                onerror="this.style.visibility='hidden'"
+            >
+        `;
+    }
+
+    return `
+        <span class="match-ticket-logo match-ticket-logo-placeholder" aria-hidden="true">
+            ${escapeHTML(name.charAt(0).toUpperCase())}
+        </span>
+    `;
+}
+
+// Datumsabschnitt links in den geschlossenen Ticket-Karten.
+function renderTicketDate(value) {
+    const parsedDate = parseDate(value);
+    const date = getDateParts(value);
+
+    if (!parsedDate) {
+        return `
+            <div class="match-ticket-date">
+                <strong>--</strong>
+                <span>TERMIN</span>
+                <small>OFFEN</small>
+            </div>
+        `;
+    }
+
+    return `
+        <div class="match-ticket-date">
+            <strong>${date.day}</strong>
+            <span>${escapeHTML(date.month)}</span>
+            <small>${date.year}</small>
+        </div>
+    `;
+}
+
 
 /* =========================================================
    5. HILFSFUNKTIONEN
@@ -1258,138 +1306,111 @@ function getAssignedCampaignsForMatch(matchID) {
 }
 
 
-// Rendert die Spieler eines Teams im Stil der Match-History.
+// =========================================================
+// GEÖFFNETE KARTEN – GEMEINSAME BAUSTEINE
+// Werden von den anstehenden Begegnungen und der
+// Match-History gleichermaßen genutzt.
+// =========================================================
 
-function renderSchedulePlayers(team) {
+// Kurzname eines Teams: das letzte Wort ("Dagestani Bears" -> "Bears").
+function getTeamShortName(teamName) {
+    const fullName = clean(teamName);
+    const words = fullName.split(/\s+/).filter(Boolean);
 
+    return words.length > 1 ? words[words.length - 1] : fullName;
+}
+
+// Teamname mit Kurzform. Die Kurzform erscheint nur dort,
+// wo der volle Name nicht genug Platz hat (per CSS gesteuert).
+function renderTeamLabel(teamName) {
+    const fullName = clean(teamName) || "Team";
+    const shortName = getTeamShortName(fullName);
+
+    if (shortName === fullName) {
+        return escapeHTML(fullName);
+    }
+
+    return `<span class="team-name-full">${escapeHTML(fullName)}</span><span class="team-name-short">${escapeHTML(shortName)}</span>`;
+}
+
+// Spieler eines Teams für das Duell-Panel.
+function renderDuelPlayers(team) {
     if (!team || !team.players || team.players.length === 0) {
-
-        return `
-
-            <span class="schedule-no-players">
-
-                Keine Spielerdaten verfügbar
-
-            </span>
-
-        `;
-
+        return `<span class="match-duel-empty">Keine Spielerdaten</span>`;
     }
 
     return team.players.map(playerName => {
-
         const imagePath = getPlayerImage(playerName);
 
         const avatar = imagePath
-
             ? `
-
                 <img
-
+                    class="match-duel-avatar"
                     src="${escapeHTML(imagePath)}"
-
-                    alt="${escapeHTML(playerName)}"
-
+                    alt=""
                     loading="lazy"
-
-                    onerror="this.style.display='none'"
-
+                    onerror="this.style.visibility='hidden'"
                 >
-
             `
-
             : `
-
-                <span class="schedule-player-placeholder">
-
+                <span class="match-duel-avatar match-duel-avatar-placeholder" aria-hidden="true">
                     ${escapeHTML(playerName.charAt(0).toUpperCase())}
-
                 </span>
-
             `;
 
         return `
-
-            <div class="schedule-player">
-
+            <div class="match-duel-player">
                 ${avatar}
-
-                <span>${escapeHTML(playerName)}</span>
-
+                <span class="match-duel-name">${escapeHTML(playerName)}</span>
             </div>
-
         `;
-
     }).join("");
-
 }
 
+// Duell-Panel: beide Aufstellungen symmetrisch um das VS.
+// Die Avatare stehen bei beiden Teams direkt am VS,
+// die Namen laufen nach außen.
+function renderMatchDuel(blueTeam, redTeam) {
+    return `
+        <div class="match-duel">
+            <div class="match-duel-team blue">
+                ${renderDuelPlayers(blueTeam)}
+            </div>
+            <span class="match-duel-vs">VS</span>
+            <div class="match-duel-team red">
+                ${renderDuelPlayers(redTeam)}
+            </div>
+        </div>
+    `;
+}
 
-// Rendert eine Teamkarte mit normalem Logo, Namen und Spielern.
-// Große Wasserzeichen werden hier bewusst nicht verwendet.
-
-function renderScheduleTeam(team, fallbackName, color) {
-
-    const teamName = team?.name || fallbackName || "Team";
-
-    const logoPath = getTeamLogo(team);
-
-    const logoHTML = logoPath
-
+// Cover-Banner einer Kampagne mit Name und Zusatzzeile.
+function renderCampaignBanner(name, cover, subline, index) {
+    const coverHTML = cover
         ? `
-
             <img
-
-                class="schedule-team-logo"
-
-                src="${escapeHTML(logoPath)}"
-
-                alt="${escapeHTML(teamName)}"
-
+                class="match-campaign-cover"
+                src="${escapeHTML(cover)}"
+                alt=""
                 loading="lazy"
-
                 onerror="this.style.display='none'"
-
             >
-
         `
-
         : `
-
-            <span class="schedule-team-logo-placeholder">
-
-                ${escapeHTML(teamName.charAt(0).toUpperCase())}
-
+            <span class="match-campaign-number" aria-hidden="true">
+                ${String(index + 1).padStart(2, "0")}
             </span>
-
         `;
 
     return `
-
-        <div class="schedule-team-card ${color}">
-
-            <div class="schedule-team-header">
-
-                ${logoHTML}
-
-                <strong class="schedule-team-name">
-
-                    ${escapeHTML(teamName)}
-
-                </strong>
-
+        <div class="match-campaign-banner">
+            ${coverHTML}
+            <div class="match-campaign-title">
+                <strong>${escapeHTML(name)}</strong>
+                <span>${escapeHTML(subline)}</span>
             </div>
-
-            <div class="schedule-player-list">
-
-                ${renderSchedulePlayers(team)}
-
-            </div>
-
         </div>
-
     `;
-
 }
 
 
@@ -1444,56 +1465,18 @@ function renderScheduleCampaignPreview(campaign, index) {
 }
 
 
-// Große Kampagnenkarte für die geöffnete Begegnung.
+// Kampagnenkarte für die geöffnete Begegnung.
 
 function renderScheduleCampaign(campaign, index) {
-
-    const coverHTML = campaign.cover
-
-        ? `
-
-            <img
-
-                class="schedule-campaign-cover"
-
-                src="${escapeHTML(campaign.cover)}"
-
-                alt="${escapeHTML(campaign.name)}"
-
-                loading="lazy"
-
-                onerror="this.style.display='none'"
-
-            >
-
-        `
-
-        : `
-
-            <div class="schedule-campaign-placeholder">
-
-                ${String(index + 1).padStart(2, "0")}
-
-            </div>
-
-        `;
+    const chapterLabel = campaign.chapterCount
+        ? `${campaign.chapterCount} Kapitel`
+        : `Kampagne ${index + 1}`;
 
     return `
-
-        <div class="schedule-campaign-card">
-
-            ${coverHTML}
-
-            <div class="schedule-campaign-info">
-
-                <strong>${escapeHTML(campaign.name)}</strong>
-
-            </div>
-
-        </div>
-
+        <article class="match-campaign">
+            ${renderCampaignBanner(campaign.name, campaign.cover, chapterLabel, index)}
+        </article>
     `;
-
 }
 
 
@@ -1595,80 +1578,10 @@ function renderSchedule() {
         const redLogoPath = getTeamLogo(redTeam);
 
 
-        // Beide Logos liegen auf einer gemeinsamen Ebene
-        // über der vollständigen geschlossenen Kartenfläche.
+        // Kleine Logos für die geschlossene Ticket-Karte.
+        const blueLogoHTML = renderTicketLogo(blueLogoPath, blueName);
 
-        const dossierWatermarks = `
-
-            <div class="schedule-dossier-watermarks" aria-hidden="true">
-
-                ${blueLogoPath ? `
-
-                    <img
-
-                        class="schedule-dossier-watermark blue"
-
-                        src="${escapeHTML(blueLogoPath)}"
-
-                        alt=""
-
-                    >
-
-                ` : ""}
-
-                ${redLogoPath ? `
-
-                    <img
-
-                        class="schedule-dossier-watermark red"
-
-                        src="${escapeHTML(redLogoPath)}"
-
-                        alt=""
-
-                    >
-
-                ` : ""}
-
-            </div>
-
-        `;
-
-
-        // Datum aufbereiten.
-
-        const parsedDate = parseDate(match.Datum);
-
-        const date = getDateParts(match.Datum);
-
-        const dateLabel = parsedDate
-
-            ? `${date.day} ${date.month} ${date.year}`
-
-            : clean(match.Datum) || "TERMIN OFFEN";
-
-
-        const expandedDateHTML = parsedDate
-
-            ? `
-
-                <strong>${date.day}</strong>
-
-                <span>${date.month}</span>
-
-                <small>${date.year}</small>
-
-            `
-
-            : `
-
-                <strong>--</strong>
-
-                <span>TERMIN</span>
-
-                <small>OFFEN</small>
-
-            `;
+        const redLogoHTML = renderTicketLogo(redLogoPath, redName);
 
 
         // Kampagnen laden.
@@ -1693,7 +1606,7 @@ function renderSchedule() {
 
             : `
 
-                <div class="schedule-campaign-empty">
+                <div class="match-campaign-empty">
 
                     Keine Kampagneninformationen verfügbar
 
@@ -1701,11 +1614,9 @@ function renderSchedule() {
 
             `;
 
-        const campaignCount = campaigns.length > 0
-
-            ? `${campaigns.length} KAMPAGNEN`
-
-            : "KAMPAGNEN WERDEN GELADEN";
+        // Platzhalter, falls noch keine Kampagnen zugeteilt sind.
+        const ticketCampaigns = previewCampaigns
+            || `<span class="match-ticket-empty">Kampagnen folgen</span>`;
 
 
         // Kompakte, geschlossene Ansicht.
@@ -1722,92 +1633,42 @@ function renderSchedule() {
 
                 <summary class="schedule-match-summary">
 
-                    <div class="schedule-summary-collapsed">
+                    <div class="schedule-summary-collapsed match-ticket">
 
-                        ${dossierWatermarks}
+                        ${renderTicketDate(match.Datum)}
 
-                        <div class="schedule-dossier-top">
+                        <div class="match-ticket-main">
 
-                            <span class="schedule-dossier-kicker">
+                            <div class="match-ticket-top">
 
-                                MATCH ${String(index + 1).padStart(2, "0")}
+                                <div class="match-ticket-teams">
 
-                                / SPRINGFEVER 2027
+                                    <div class="match-ticket-team blue">
+                                        ${blueLogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(blueName)}</strong>
+                                    </div>
 
-                            </span>
+                                    <div class="match-ticket-team red">
+                                        ${redLogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(redName)}</strong>
+                                    </div>
 
-                            <span class="schedule-dossier-date">
+                                </div>
 
-                                ${escapeHTML(dateLabel)}
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="schedule-dossier-faceoff">
-
-                            <div class="schedule-dossier-team blue">
-
-                                <strong>
-
-                                    ${escapeHTML(blueName)}
-
-                                </strong>
+                                <span class="schedule-expand-indicator match-ticket-indicator"></span>
 
                             </div>
 
-                            <div class="schedule-dossier-vs">
-
-                                VS
-
-                            </div>
-
-                            <div class="schedule-dossier-team red">
-
-                                <strong>
-
-                                    ${escapeHTML(redName)}
-
-                                </strong>
-
+                            <div class="match-ticket-campaigns">
+                                ${ticketCampaigns}
                             </div>
 
                         </div>
 
-
-                        <div class="schedule-dossier-footer">
-
-                            <!-- Match-ID bleibt intern verfügbar. -->
-
-                            <span class="schedule-match-id sr-only">
-
-                                ${escapeHTML(match.Match_ID)}
-
-                            </span>
-
-                            <span class="schedule-campaign-count">
-
-                                ${campaignCount}
-
-                            </span>
-
-                            <div class="schedule-dossier-campaigns">
-
-                                ${previewCampaigns}
-
-                            </div>
-
-                            <span class="schedule-expand-indicator"></span>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="schedule-summary-open-label">
-
-                        <span class="schedule-expand-indicator"></span>
+                        <!-- Match-ID bleibt intern verfügbar. -->
+                        <span class="schedule-match-id sr-only">
+                            ${escapeHTML(match.Match_ID)}
+                        </span>
 
                     </div>
 
@@ -1818,63 +1679,13 @@ function renderSchedule() {
 
                 <div class="schedule-match-expanded">
 
-                    <div class="schedule-match-teams">
+                    ${renderMatchDuel(blueTeam, redTeam)}
 
-                        ${renderScheduleTeam(
-
-                            blueTeam,
-
-                            blueName,
-
-                            "blue"
-
-                        )}
-
-                        <div class="schedule-expanded-center">
-
-                            <span class="schedule-expanded-vs">
-
-                                VS
-
-                            </span>
-
-                            <div class="schedule-expanded-date">
-
-                                ${expandedDateHTML}
-
-                            </div>
-
-                        </div>
-
-                        ${renderScheduleTeam(
-
-                            redTeam,
-
-                            redName,
-
-                            "red"
-
-                        )}
-
-                    </div>
-
-
-                    <!-- KAMPAGNEN -->
-
-                    <div class="schedule-match-campaigns">
-
-                        <div class="schedule-campaign-heading">
-
-                            KAMPAGNENÜBERSICHT
-
-                        </div>
-
-                        <div class="schedule-campaign-grid">
-
+                    <div class="match-campaign-section">
+                        <span class="match-section-label">KAMPAGNEN</span>
+                        <div class="match-campaign-grid">
                             ${campaignHTML}
-
                         </div>
-
                     </div>
 
                 </div>
@@ -1916,175 +1727,10 @@ function renderSchedule() {
 
 
 /* =========================================================
-   15. SPIELER UND TEAMKARTEN IN DER MATCH-HISTORY
+   15. AUFSTELLUNG IN DER MATCH-HISTORY
+   Nutzt dasselbe Duell-Panel wie die anstehenden
+   Begegnungen (renderMatchDuel).
 ========================================================= */
-
-// Spieleraufstellung eines Teams rendern.
-
-function renderHistoryPlayers(team) {
-
-    if (!team || !team.players || team.players.length === 0) {
-
-        return `
-            <span class="history-no-players">
-                Keine Spielerdaten verfügbar
-            </span>
-        `;
-
-    }
-
-    return team.players.map(playerName => {
-
-        const imagePath = getPlayerImage(playerName);
-
-        const avatar = imagePath
-            ? `
-                <img
-                    src="${escapeHTML(imagePath)}"
-                    alt="${escapeHTML(playerName)}"
-                    loading="lazy"
-                    onerror="this.style.display='none'"
-                >
-            `
-            : `
-                <span class="history-player-placeholder">
-                    ${escapeHTML(playerName.charAt(0).toUpperCase())}
-                </span>
-            `;
-
-        return `
-            <div class="history-player">
-
-                ${avatar}
-
-                <span>${escapeHTML(playerName)}</span>
-
-            </div>
-        `;
-
-    }).join("");
-
-}
-
-
-// Eine Teamkarte für die geöffnete Match-History rendern.
-// Enthält Teamlogo, Teamnamen, Match-Gesamtpunkte und Spieler.
-
-function renderHistoryTeamCard(team, teamName, totalPoints, color) {
-
-    const logoPath = getTeamLogo(team);
-
-    const logoHTML = logoPath
-        ? `
-            <img
-                class="history-team-logo"
-                src="${escapeHTML(logoPath)}"
-                alt="${escapeHTML(teamName)}"
-                loading="lazy"
-                onerror="this.style.display='none'"
-            >
-        `
-        : `
-            <span class="history-team-logo-placeholder">
-                ${escapeHTML(teamName.charAt(0).toUpperCase())}
-            </span>
-        `;
-
-    return `
-        <div class="history-team-card ${color}">
-
-            <div class="history-team-header">
-
-                ${logoHTML}
-
-                <div class="history-team-title">
-
-                    <strong>${escapeHTML(teamName)}</strong>
-
-                    <span class="history-team-total">
-                        ${formatPoints(totalPoints)}
-                        <small>MATCHPUNKTE</small>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="history-player-list">
-
-                ${renderHistoryPlayers(team)}
-
-            </div>
-
-        </div>
-    `;
-
-}
-
-
-// Beide Teamkarten mit VS und Spieldatum in der Mitte.
-// Die Match-Gesamtsummen stehen jeweils unter dem Teamnamen.
-
-function renderHistoryRosters(
-    blueTeam,
-    redTeam,
-    blueName,
-    redName,
-    bluePoints,
-    redPoints,
-    matchDate
-) {
-
-    const date = getDateParts(matchDate);
-
-    const dateHTML = date.year
-        ? `
-            <strong>${date.day}</strong>
-            <span>${date.month}</span>
-            <small>${date.year}</small>
-        `
-        : `
-            <strong>--</strong>
-            <span>DATUM</span>
-            <small>UNBEKANNT</small>
-        `;
-
-    return `
-        <div class="history-match-teams">
-
-            ${renderHistoryTeamCard(
-                blueTeam,
-                blueName,
-                bluePoints,
-                "blue"
-            )}
-
-            <div class="history-expanded-center">
-
-                <span class="history-expanded-vs">
-                    VS
-                </span>
-
-                <div class="history-expanded-date">
-                    ${dateHTML}
-                </div>
-
-            </div>
-
-            ${renderHistoryTeamCard(
-                redTeam,
-                redName,
-                redPoints,
-                "red"
-            )}
-
-        </div>
-    `;
-
-}
-
-
-
 
 
 /* =========================================================
@@ -2147,16 +1793,9 @@ function renderHistoryCampaignPreview(campaign, index) {
 }
 
 
-// Vollständige Kampagnenkarte mit:
-//
-// - Kampagnencover und Titel
-// - Kampagnensummen beider Teams
-// - Fortschrittsbalken
-// - Kapitelübersicht
-// - Gesamtsumme
-//
-// Die Kapitelübersicht ist direkt sichtbar.
-// Es gibt keine zusätzliche Aufklappfunktion.
+// Vollständige Kampagnenkarte für die geöffnete Match-History:
+// Cover-Banner, Kampagnensummen beider Teams mit Balken
+// und die Kapitelübersicht (Maximum klein unter dem Namen).
 
 function renderHistoryCampaignCard(
     campaign,
@@ -2166,13 +1805,9 @@ function renderHistoryCampaignCard(
 ) {
 
     const maxTotal = campaign.chapters.reduce(
-
         (sum, chapter) => sum + chapter.maxPoints,
-
         0
-
     );
-
 
     const blueProgress = maxTotal > 0
         ? Math.min(100, campaign.blueTotal / maxTotal * 100)
@@ -2182,236 +1817,84 @@ function renderHistoryCampaignCard(
         ? Math.min(100, campaign.redTotal / maxTotal * 100)
         : 0;
 
+    // Gewinnerzahl hervorheben, Verliererzahl gedämpft.
+    const pointClass = (own, other, color) =>
+        own > other ? `${color} is-win` : color;
 
-    // Kapitelzeilen erzeugen.
-
-    const chapterRows = campaign.chapters.map(
-
-        (chapter, chapterIndex) => {
-
-            const chapterImage = campaign.imageNumber
-                ? `../../0allgemein/Kampagnencover/${campaign.imageNumber}_${chapterIndex + 1}.png`
-                : "";
-
-            const diff = chapter.bluePoints - chapter.redPoints;
-
-            const diffClass = diff > 0
-                ? "blue"
-                : diff < 0
-                    ? "red"
-                    : "chapter-draw";
-
-            return `
-                <div class="history-chapter-row">
-
-                    <div class="history-chapter-name">
-
-                        ${chapterImage ? `
-                            <img
-                                src="${escapeHTML(chapterImage)}"
-                                alt=""
-                                loading="lazy"
-                                onerror="this.style.display='none'"
-                            >
-                        ` : ""}
-
-                        <span>
-                            ${escapeHTML(chapter.chapter)}
-                        </span>
-
-                    </div>
-
-                    <span class="history-chapter-max">
-                        ${formatPoints(chapter.maxPoints)}
-                    </span>
-
-                    <span class="blue">
-                        ${formatPoints(chapter.bluePoints)}
-                    </span>
-
-                    <span class="red">
-                        ${formatPoints(chapter.redPoints)}
-                    </span>
-
-                    <span class="${diffClass}">
-                        ${formatPoints(Math.abs(diff))}
-                    </span>
-
-                </div>
-            `;
-
-        }
-
-    ).join("");
-
-
-    // Kampagnencover.
-
-    const coverHTML = campaign.cover
-        ? `
-            <img
-                class="history-campaign-cover"
-                src="${escapeHTML(campaign.cover)}"
-                alt="${escapeHTML(campaign.campaignName)}"
-                loading="lazy"
-                onerror="this.style.display='none'"
-            >
-        `
-        : `
-            <div class="history-campaign-cover-placeholder">
-                ${String(index + 1).padStart(2, "0")}
+    const chapterRows = campaign.chapters.map(chapter => `
+        <div class="match-chapter-row">
+            <div class="match-chapter-name">
+                <span>${escapeHTML(chapter.chapter)}</span>
+                <small>max. ${formatPoints(chapter.maxPoints)}</small>
             </div>
-        `;
+            <span class="${pointClass(chapter.bluePoints, chapter.redPoints, "blue")}">
+                ${formatPoints(chapter.bluePoints)}
+            </span>
+            <span class="${pointClass(chapter.redPoints, chapter.bluePoints, "red")}">
+                ${formatPoints(chapter.redPoints)}
+            </span>
+        </div>
+    `).join("");
 
+    const blueWins = campaign.blueTotal > campaign.redTotal;
+
+    const redWins = campaign.redTotal > campaign.blueTotal;
 
     return `
-        <article class="history-campaign-card">
+        <article class="match-campaign">
 
-            <!-- KAMPAGNENKOPF -->
-
-            <div class="history-campaign-header">
-
-                <div class="history-campaign-title">
-
-                    ${coverHTML}
-
-                    <div class="history-campaign-meta">
-
-                        <strong>
-                            ${escapeHTML(campaign.campaignName)}
-                        </strong>
-
-                        <span>
-                            ${campaign.chapters.length} Kapitel
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </div>
-
+            ${renderCampaignBanner(
+                campaign.campaignName,
+                campaign.cover,
+                `${campaign.chapters.length} Kapitel`,
+                index
+            )}
 
             <!-- KAMPAGNENSUMMEN -->
+            <div class="match-campaign-scores">
 
-            <div class="history-campaign-scores">
-
-                <div class="history-campaign-team-score blue">
-
-                    <div class="history-campaign-score-heading">
-
-                        <span>${escapeHTML(blueName)}</span>
-
-                        <strong>
-                            ${formatPoints(campaign.blueTotal)}
-                        </strong>
-
-                    </div>
-
-                    <div class="history-campaign-progress">
-
-                        <div
-                            class="history-campaign-progress-fill blue"
-                            style="width:${blueProgress}%"
-                        ></div>
-
-                    </div>
-
+                <div class="match-campaign-score blue${blueWins ? " is-winner" : ""}">
+                    <span class="match-campaign-team">${renderTeamLabel(blueName)}</span>
+                    <strong>${formatPoints(campaign.blueTotal)}</strong>
+                    <span class="match-campaign-bar"><span style="width:${blueProgress}%"></span></span>
                 </div>
 
-
-                <div class="history-campaign-team-score red">
-
-                    <div class="history-campaign-score-heading">
-
-                        <span>${escapeHTML(redName)}</span>
-
-                        <strong>
-                            ${formatPoints(campaign.redTotal)}
-                        </strong>
-
-                    </div>
-
-                    <div class="history-campaign-progress">
-
-                        <div
-                            class="history-campaign-progress-fill red"
-                            style="width:${redProgress}%"
-                        ></div>
-
-                    </div>
-
+                <div class="match-campaign-score red${redWins ? " is-winner" : ""}">
+                    <span class="match-campaign-team">${renderTeamLabel(redName)}</span>
+                    <strong>${formatPoints(campaign.redTotal)}</strong>
+                    <span class="match-campaign-bar"><span style="width:${redProgress}%"></span></span>
                 </div>
 
             </div>
 
+            <!-- KAPITELÜBERSICHT -->
+            <div class="match-chapter-table">
 
-            <!-- KAPITELÜBERSICHT – DIREKT SICHTBAR -->
-
-            <div class="history-chapter-table">
-
-                <div class="history-chapter-heading">
-
+                <div class="match-chapter-row match-chapter-head">
                     <span>KAPITEL</span>
-
-                    <span>MAX.</span>
-
-                    <span>${escapeHTML(blueName)}</span>
-
-                    <span>${escapeHTML(redName)}</span>
-
-                    <span>DIFF.</span>
-
+                    <span class="blue">${renderTeamLabel(blueName)}</span>
+                    <span class="red">${renderTeamLabel(redName)}</span>
                 </div>
 
                 ${chapterRows}
 
-
-                <!-- GESAMT -->
-
-                <div class="history-chapter-total">
-
-                    <strong>GESAMT</strong>
-
-                    <strong>
-                        ${formatPoints(maxTotal)}
-                    </strong>
-
-                    <strong class="blue">
+                <div class="match-chapter-row match-chapter-total">
+                    <div class="match-chapter-name">
+                        <span>GESAMT</span>
+                        <small>max. ${formatPoints(maxTotal)}</small>
+                    </div>
+                    <span class="${pointClass(campaign.blueTotal, campaign.redTotal, "blue")}">
                         ${formatPoints(campaign.blueTotal)}
-                    </strong>
-
-                    <strong class="red">
+                    </span>
+                    <span class="${pointClass(campaign.redTotal, campaign.blueTotal, "red")}">
                         ${formatPoints(campaign.redTotal)}
-                    </strong>
-
-                    <strong class="${
-                        campaign.blueTotal > campaign.redTotal
-                            ? "blue"
-                            : campaign.redTotal > campaign.blueTotal
-                                ? "red"
-                                : "chapter-draw"
-                    }">
-
-                        ${formatPoints(
-
-                            Math.abs(
-
-                                campaign.blueTotal - campaign.redTotal
-
-                            )
-
-                        )}
-
-                    </strong>
-
+                    </span>
                 </div>
 
             </div>
 
         </article>
     `;
-
 }
 
 
@@ -2515,27 +1998,9 @@ function renderMatchHistory() {
         const redLogoPath = getTeamLogo(redTeam);
 
 
-        const watermarkHTML = `
-            <div class="history-match-watermarks" aria-hidden="true">
+        const blueLogoHTML = renderTicketLogo(blueLogoPath, blueName);
 
-                ${blueLogoPath ? `
-                    <img
-                        class="history-match-watermark blue"
-                        src="${escapeHTML(blueLogoPath)}"
-                        alt=""
-                    >
-                ` : ""}
-
-                ${redLogoPath ? `
-                    <img
-                        class="history-match-watermark red"
-                        src="${escapeHTML(redLogoPath)}"
-                        alt=""
-                    >
-                ` : ""}
-
-            </div>
-        `;
+        const redLogoHTML = renderTicketLogo(redLogoPath, redName);
 
 
         // Match-Gesamtsummen aus allen abgeschlossenen Kampagnen.
@@ -2545,23 +2010,7 @@ function renderMatchHistory() {
 
         // Vollständige Teamkarten für die geöffnete Ansicht.
 
-        const playersHTML = renderHistoryRosters(
-
-            blueTeam,
-
-            redTeam,
-
-            blueName,
-
-            redName,
-
-            matchData.blueTotal,
-
-            matchData.redTotal,
-
-            match.Datum
-
-        );
+        const playersHTML = renderMatchDuel(blueTeam, redTeam);
 
 
         // Abgeschlossene Kampagnen aufbereiten.
@@ -2601,6 +2050,7 @@ function renderMatchHistory() {
         // Kleine Kampagnenvorschau für die geschlossene Karte.
 
         const previewHTML = campaigns
+            .slice(0, 2)
 
             .map(renderHistoryCampaignPreview)
 
@@ -2628,6 +2078,12 @@ function renderMatchHistory() {
         ).join("");
 
 
+        // Das Team mit mehr Punkten bekommt die leuchtende Punktzahl.
+        const blueWins = matchData.blueTotal > matchData.redTotal;
+
+        const redWins = matchData.redTotal > matchData.blueTotal;
+
+
         // Geschlossene und geöffnete Ansicht.
 
         return `
@@ -2640,94 +2096,44 @@ function renderMatchHistory() {
 
                     <!-- GESCHLOSSENE ANSICHT -->
 
-                    <div class="history-match-collapsed">
+                    <div class="history-match-collapsed match-ticket">
 
-                        ${watermarkHTML}
+                        ${renderTicketDate(match.Datum)}
 
-                        <div class="history-match-top">
+                        <div class="match-ticket-main">
 
-                            <span class="history-match-kicker">
+                            <div class="match-ticket-top">
 
-                                MATCH ${String(roundNumber).padStart(2, "0")}
+                                <div class="match-ticket-teams">
 
-                                / SPRINGFEVER 2027
+                                    <div class="match-ticket-team blue${blueWins ? " is-winner" : ""}">
+                                        ${blueLogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(blueName)}</strong>
+                                        <span class="match-ticket-score">${formatPoints(matchData.blueTotal)}</span>
+                                    </div>
 
-                            </span>
+                                    <div class="match-ticket-team red${redWins ? " is-winner" : ""}">
+                                        ${redLogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(redName)}</strong>
+                                        <span class="match-ticket-score">${formatPoints(matchData.redTotal)}</span>
+                                    </div>
 
-                            <span class="history-match-date">
+                                </div>
 
-                                ${escapeHTML(formatDate(match.Datum))}
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="history-match-faceoff">
-
-                            <div class="history-match-team blue">
-
-                                <strong>
-                                    ${escapeHTML(blueName)}
-                                </strong>
-
-                                <span class="history-match-total">
-                                    ${formatPoints(matchData.blueTotal)}
-                                    <small>PUNKTE</small>
-                                </span>
+                                <span class="history-expand-indicator match-ticket-indicator"></span>
 
                             </div>
 
-
-                            <div class="history-match-vs">
-                                VS
-                            </div>
-
-
-                            <div class="history-match-team red">
-
-                                <strong>
-                                    ${escapeHTML(redName)}
-                                </strong>
-
-                                <span class="history-match-total">
-                                    ${formatPoints(matchData.redTotal)}
-                                    <small>PUNKTE</small>
-                                </span>
-
+                            <div class="match-ticket-campaigns">
+                                ${previewHTML || `<span class="match-ticket-empty">Keine Kampagnen</span>`}
                             </div>
 
                         </div>
 
-
-                        <div class="history-match-footer">
-
-                            <span class="history-match-code sr-only">
-                                ${escapeHTML(matchID)}
-                            </span>
-
-                            <span class="history-campaign-count">
-                                ${campaigns.length} KAMPAGNEN
-                            </span>
-
-                            <div class="history-campaign-preview-list">
-
-                                ${previewHTML}
-
-                            </div>
-
-                            <span class="history-expand-indicator"></span>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- SCHMALE LEISTE IM GEÖFFNETEN ZUSTAND -->
-
-                    <div class="history-match-open-label">
-
-                        <span class="history-expand-indicator"></span>
+                        <!-- Match-ID bleibt verfügbar, wird aber nicht dargestellt -->
+                        <span class="history-match-code sr-only">
+                            ${escapeHTML(matchID)}
+                        </span>
 
                     </div>
 
@@ -2738,27 +2144,13 @@ function renderMatchHistory() {
 
                 <div class="history-match-expanded">
 
-                    <!-- TEAMS, MATCHSUMMEN UND SPIELER -->
-
                     ${playersHTML}
 
-
-                    <!-- BEIDE KAMPAGNEN NEBENEINANDER -->
-
-                    <div class="history-campaign-section">
-
-                        <div class="history-campaign-section-heading">
-
-                            KAMPAGNENÜBERSICHT
-
-                        </div>
-
-                        <div class="history-campaign-grid">
-
+                    <div class="match-campaign-section">
+                        <span class="match-section-label">KAMPAGNEN</span>
+                        <div class="match-campaign-grid">
                             ${campaignHTML}
-
                         </div>
-
                     </div>
 
                 </div>
