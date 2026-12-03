@@ -1385,19 +1385,29 @@ function renderMatchDuel(blueTeam, redTeam) {
 }
 
 // Cover-Banner einer Kampagne mit Name und Zusatzzeile.
+// Das Cover wird scharf in fester Breite gezeigt (nicht gestreckt),
+// eine unscharfe Kopie füllt den Hintergrund der ganzen Karte.
 function renderCampaignBanner(name, cover, subline, index) {
     const coverHTML = cover
         ? `
+            <img
+                class="match-campaign-backdrop"
+                src="${escapeHTML(cover)}"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                onerror="this.remove()"
+            >
             <img
                 class="match-campaign-cover"
                 src="${escapeHTML(cover)}"
                 alt=""
                 loading="lazy"
-                onerror="this.style.display='none'"
+                onerror="this.style.visibility='hidden'"
             >
         `
         : `
-            <span class="match-campaign-number" aria-hidden="true">
+            <span class="match-campaign-cover match-campaign-number" aria-hidden="true">
                 ${String(index + 1).padStart(2, "0")}
             </span>
         `;
@@ -1821,11 +1831,31 @@ function renderHistoryCampaignCard(
     const pointClass = (own, other, color) =>
         own > other ? `${color} is-win` : color;
 
-    const chapterRows = campaign.chapters.map(chapter => `
+    const chapterRows = campaign.chapters.map((chapter, chapterIndex) => {
+        const chapterImage = campaign.imageNumber
+            ? `../../0allgemein/Kampagnencover/${campaign.imageNumber}_${chapterIndex + 1}.png`
+            : "";
+
+        const thumbHTML = chapterImage
+            ? `
+                <img
+                    class="match-chapter-thumb"
+                    src="${escapeHTML(chapterImage)}"
+                    alt=""
+                    loading="lazy"
+                    onerror="this.style.visibility='hidden'"
+                >
+            `
+            : `<span class="match-chapter-thumb is-empty"></span>`;
+
+        return `
         <div class="match-chapter-row">
             <div class="match-chapter-name">
-                <span>${escapeHTML(chapter.chapter)}</span>
-                <small>max. ${formatPoints(chapter.maxPoints)}</small>
+                ${thumbHTML}
+                <div class="match-chapter-text">
+                    <span>${escapeHTML(chapter.chapter)}</span>
+                    <small>max. ${formatPoints(chapter.maxPoints)}</small>
+                </div>
             </div>
             <span class="${pointClass(chapter.bluePoints, chapter.redPoints, "blue")}">
                 ${formatPoints(chapter.bluePoints)}
@@ -1834,7 +1864,8 @@ function renderHistoryCampaignCard(
                 ${formatPoints(chapter.redPoints)}
             </span>
         </div>
-    `).join("");
+        `;
+    }).join("");
 
     const blueWins = campaign.blueTotal > campaign.redTotal;
 
@@ -1871,7 +1902,12 @@ function renderHistoryCampaignCard(
             <div class="match-chapter-table">
 
                 <div class="match-chapter-row match-chapter-head">
-                    <span>KAPITEL</span>
+                    <div class="match-chapter-name">
+                        <span class="match-chapter-thumb is-empty"></span>
+                        <div class="match-chapter-text">
+                            <span>KAPITEL</span>
+                        </div>
+                    </div>
                     <span class="blue">${renderTeamLabel(blueName)}</span>
                     <span class="red">${renderTeamLabel(redName)}</span>
                 </div>
@@ -1880,8 +1916,11 @@ function renderHistoryCampaignCard(
 
                 <div class="match-chapter-row match-chapter-total">
                     <div class="match-chapter-name">
-                        <span>GESAMT</span>
-                        <small>max. ${formatPoints(maxTotal)}</small>
+                        <span class="match-chapter-thumb is-empty"></span>
+                        <div class="match-chapter-text">
+                            <span>GESAMT</span>
+                            <small>max. ${formatPoints(maxTotal)}</small>
+                        </div>
                     </div>
                     <span class="${pointClass(campaign.blueTotal, campaign.redTotal, "blue")}">
                         ${formatPoints(campaign.blueTotal)}
