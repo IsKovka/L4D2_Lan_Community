@@ -730,6 +730,21 @@ nav {
     font-weight: 700;
 }
 
+/* Anstoßzeit unter dem Datum */
+
+.match-ticket-date .match-ticket-time {
+    margin-top: 5px;
+    padding: 2px 7px;
+    color: var(--color-orange);
+    font-size: 0.66rem;
+    font-style: normal;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border: 1px solid rgba(255, 91, 0, 0.45);
+    border-radius: 20px;
+}
+
 /* Rechter Teil: Teams oben, Kampagnen unten */
 
 .match-ticket-main {
@@ -2313,6 +2328,13 @@ footer {
 
     .match-ticket-date small {
         font-size: 0.56rem;
+    }
+
+    .match-ticket-date .match-ticket-time {
+        margin-top: 4px;
+        padding: 1px 5px;
+        font-size: 0.52rem;
+        letter-spacing: 0.2px;
     }
 
     .match-ticket-main {

@@ -148,8 +148,45 @@ function renderTicketLogo(logoPath, teamName) {
     `;
 }
 
+// Anstoßzeit einer Begegnung.
+// Steht im Datum eine Uhrzeit (z. B. "09.01.2027 21:00"), gilt diese.
+// Sonst: Mittwoch 18:00 Uhr, Samstag erstes Spiel 21:00 Uhr,
+// zweites Spiel 23:00 Uhr (Reihenfolge wie im Spielplan).
+function getMatchTime(match) {
+    const raw = clean(match && match.Datum);
+
+    const explicitTime = raw.match(/(\d{1,2})[:.](\d{2})\s*(?:uhr)?\s*$/i);
+
+    if (explicitTime && /\s/.test(raw)) {
+        return `${explicitTime[1].padStart(2, "0")}:${explicitTime[2]}`;
+    }
+
+    const date = parseDate(raw);
+
+    if (!date) return "";
+
+    const weekday = date.getDay();
+
+    if (weekday === 3) return "18:00";
+
+    if (weekday === 6) {
+        const sameDay = spielplan.filter(row => {
+            const other = parseDate(row.Datum);
+            return other && other.toDateString() === date.toDateString();
+        });
+
+        const position = sameDay.findIndex(row =>
+            clean(row.Match_ID) === clean(match.Match_ID)
+        );
+
+        return position > 0 ? "23:00" : "21:00";
+    }
+
+    return "";
+}
+
 // Datumsabschnitt links in den geschlossenen Ticket-Karten.
-function renderTicketDate(value) {
+function renderTicketDate(value, time) {
     const parsedDate = parseDate(value);
     const date = getDateParts(value);
 
@@ -168,6 +205,7 @@ function renderTicketDate(value) {
             <strong>${date.day}</strong>
             <span>${escapeHTML(date.month)}</span>
             <small>${date.year}</small>
+            ${time ? `<em class="match-ticket-time">${escapeHTML(time)}</em>` : ""}
         </div>
     `;
 }
@@ -1645,7 +1683,7 @@ function renderSchedule() {
 
                     <div class="schedule-summary-collapsed match-ticket">
 
-                        ${renderTicketDate(match.Datum)}
+                        ${renderTicketDate(match.Datum, getMatchTime(match))}
 
                         <div class="match-ticket-main">
 
@@ -1752,19 +1790,18 @@ function renderSchedule() {
 
 function getCampaignImageNumber(campaignID) {
 
-    const orderedCampaignIDs = [...new Set(
+    // Die Bildnummer kommt direkt aus der Kampagnen-ID:
+    // K01 -> 1 (Bilder 1_0 bis 1_x), K11 -> 11 (Bilder 11_0 bis 11_x).
+    // So bleibt die Zuordnung richtig, egal in welcher Reihenfolge
+    // die Kampagnen im Spielplan stehen.
 
-        ergebnisse
+    const match = clean(campaignID).match(/(\d+)/);
 
-            .map(row => clean(row.Kampagne_ID))
+    if (!match) return null;
 
-            .filter(Boolean)
+    const number = Number(match[1]);
 
-    )];
-
-    const index = orderedCampaignIDs.indexOf(clean(campaignID));
-
-    return index >= 0 ? index + 1 : null;
+    return number > 0 ? number : null;
 
 }
 
@@ -2137,7 +2174,7 @@ function renderMatchHistory() {
 
                     <div class="history-match-collapsed match-ticket">
 
-                        ${renderTicketDate(match.Datum)}
+                        ${renderTicketDate(match.Datum, getMatchTime(match))}
 
                         <div class="match-ticket-main">
 
