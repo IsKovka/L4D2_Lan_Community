@@ -730,6 +730,21 @@ nav {
     font-weight: 700;
 }
 
+/* Anstoßzeit unter dem Datum */
+
+.match-ticket-date .match-ticket-time {
+    margin-top: 5px;
+    padding: 2px 7px;
+    color: var(--color-orange);
+    font-size: 0.66rem;
+    font-style: normal;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border: 1px solid rgba(255, 91, 0, 0.45);
+    border-radius: 20px;
+}
+
 /* Rechter Teil: Teams oben, Kampagnen unten */
 
 .match-ticket-main {
@@ -752,7 +767,6 @@ nav {
     flex: 1;
     gap: 8px;
     min-width: 0;
-    max-width: 560px;
 }
 
 .match-ticket-team {
@@ -833,6 +847,76 @@ nav {
     text-shadow:
         0 0 8px rgba(255, 91, 91, 0.8),
         0 0 18px rgba(255, 91, 91, 0.45);
+}
+
+/* Desktop: beide Teams in einer Zeile, links blau, rechts rot,
+   in der Mitte VS (anstehend) bzw. Doppelpunkt (Historie).
+   Die Punkte stehen dadurch direkt an der Mitte. */
+
+@media (min-width: 701px) {
+    /* Inhalt mittig, Öffnen-Hinweis bleibt fest in der Ecke */
+    .match-ticket-main {
+        justify-content: center;
+        padding-right: 46px;
+    }
+
+    .match-ticket .match-ticket-indicator {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+    }
+
+    .match-ticket-teams {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 18px;
+    }
+
+    .match-ticket-team.blue {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .match-ticket-team.red {
+        grid-column: 3;
+        grid-row: 1;
+        flex-direction: row-reverse;
+    }
+
+    .match-ticket-team.red .match-ticket-name {
+        text-align: right;
+    }
+
+    .match-ticket-score {
+        min-width: 0;
+    }
+
+    .match-ticket-team.red .match-ticket-score {
+        text-align: left;
+    }
+
+    .match-ticket-teams::after {
+        content: "VS";
+        grid-column: 2;
+        grid-row: 1;
+        padding: 4px 8px;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 900;
+        letter-spacing: 1.5px;
+        border: 1px solid rgba(255, 91, 0, 0.6);
+        border-radius: 7px;
+    }
+
+    .history-match-card .match-ticket-teams::after {
+        content: ":";
+        padding: 0;
+        color: var(--color-muted);
+        font-size: 1.3rem;
+        letter-spacing: 0;
+        border: 0;
+    }
 }
 
 /* Kleiner Öffnen-Hinweis oben rechts,
@@ -1109,7 +1193,45 @@ nav {
     font-size: 0.8rem;
 }
 
-/* Kampagnen: immer zwei Karten nebeneinander */
+/* Breite Bildschirme: jedes Team als eine Reihe, Avatar über
+   dem Namen. Spart Höhe und nutzt die ganze Kartenbreite. */
+
+@media (min-width: 1001px) {
+    .match-duel {
+        grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+        padding: 18px 16px;
+    }
+
+    .match-duel-team {
+        flex-direction: row;
+        justify-content: space-around;
+        gap: 10px;
+    }
+
+    .match-duel-player,
+    .match-duel-team.blue .match-duel-player {
+        flex-direction: column;
+        align-items: center;
+        flex: 1 1 0;
+        max-width: 150px;
+        gap: 8px;
+    }
+
+    .match-duel-avatar {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+    }
+
+    .match-duel-name,
+    .match-duel-team.blue .match-duel-name {
+        max-width: 100%;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+}
+
+/* Kampagnen: zwei Karten nebeneinander */
 
 .match-campaign-section {
     padding: 16px 18px 18px;
@@ -1147,55 +1269,61 @@ nav {
     font-size: 0.8rem;
 }
 
-/* Cover-Banner mit Name */
+/* Cover-Banner: das Cover scharf in fester Breite (nicht
+   gestreckt), eine unscharfe Kopie füllt den Hintergrund */
 
 .match-campaign-banner {
     position: relative;
+    isolation: isolate;
     display: flex;
-    align-items: flex-end;
-    height: 110px;
-    padding: 10px 12px;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
     overflow: hidden;
-    background: linear-gradient(135deg, #3a3430, #1c1a18);
+    background: #1c1a18;
+}
+
+.match-campaign-backdrop {
+    position: absolute;
+    z-index: -1;
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    object-fit: cover;
+    filter: blur(18px) brightness(0.4) saturate(1.1);
 }
 
 .match-campaign-cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.match-campaign-banner::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 70%);
+    display: block;
+    width: 200px;
+    height: auto;
+    flex: 0 0 200px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
 .match-campaign-number {
-    position: absolute;
-    top: 8px;
-    right: 10px;
-    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 78px;
+    background: #242424;
     color: var(--color-orange);
-    font-size: 0.8rem;
+    font-size: 1rem;
     font-weight: 900;
 }
 
 .match-campaign-title {
-    position: relative;
-    z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
 }
 
 .match-campaign-title strong {
     color: #ffffff;
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 900;
     white-space: nowrap;
     overflow: hidden;
@@ -1204,7 +1332,47 @@ nav {
 
 .match-campaign-title span {
     color: #bbbbbb;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
+}
+
+/* Mittlere Kartenbreite: kleineres Cover */
+
+@container (max-width: 420px) {
+    .match-campaign-banner {
+        gap: 10px;
+        padding: 9px;
+    }
+
+    .match-campaign-cover {
+        width: 120px;
+        flex-basis: 120px;
+    }
+
+    .match-campaign-number {
+        height: 48px;
+    }
+}
+
+/* Schmale Karte (Handy, zwei Karten nebeneinander):
+   Cover über volle Breite, Titel darunter */
+
+@container (max-width: 260px) {
+    .match-campaign-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 7px;
+        padding: 7px;
+    }
+
+    .match-campaign-cover {
+        width: 100%;
+        flex: 0 0 auto;
+        border-radius: 6px;
+    }
+
+    .match-campaign-number {
+        height: 44px;
+    }
 }
 
 /* Kampagnensummen (Match-History) */
@@ -1305,7 +1473,7 @@ nav {
 
 .match-chapter-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 96px 96px;
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 22%) minmax(96px, 22%);
     align-items: center;
     gap: 6px;
     padding: 8px 12px;
@@ -1327,18 +1495,44 @@ nav {
 
 .match-chapter-name {
     display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.match-chapter-thumb {
+    display: block;
+    width: 64px;
+    height: 36px;
+    flex: 0 0 64px;
+    object-fit: cover;
+    background: #242424;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+/* Platzhalter in Bildbreite, damit Kopf- und Gesamtzeile
+   mit den Kapitelnamen bündig stehen */
+
+.match-chapter-thumb.is-empty {
+    height: 0;
+    visibility: hidden;
+}
+
+.match-chapter-text {
+    display: flex;
     flex-direction: column;
     min-width: 0;
 }
 
-.match-chapter-name span {
+.match-chapter-text span {
     color: #dddddd;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.match-chapter-name small {
+.match-chapter-text small {
     margin-top: 1px;
     color: #777777;
     font-size: 0.66rem;
@@ -1381,6 +1575,10 @@ nav {
     opacity: 1;
 }
 
+.match-chapter-head .match-chapter-text span {
+    color: inherit;
+}
+
 .match-chapter-head .blue {
     color: var(--color-blue);
 }
@@ -1394,7 +1592,7 @@ nav {
     background: rgba(255, 255, 255, 0.04);
 }
 
-.match-chapter-total .match-chapter-name span {
+.match-chapter-total .match-chapter-text span {
     color: #ffffff;
 }
 
@@ -2132,6 +2330,13 @@ footer {
         font-size: 0.56rem;
     }
 
+    .match-ticket-date .match-ticket-time {
+        margin-top: 4px;
+        padding: 1px 5px;
+        font-size: 0.52rem;
+        letter-spacing: 0.2px;
+    }
+
     .match-ticket-main {
         padding: 10px 10px 10px 12px;
     }
@@ -2264,11 +2469,6 @@ footer {
         border-radius: 10px;
     }
 
-    .match-campaign-banner {
-        height: 60px;
-        padding: 7px 9px;
-    }
-
     .match-campaign-title strong {
         font-size: 0.78rem;
     }
@@ -2296,11 +2496,28 @@ footer {
         margin-top: 5px;
     }
 
+    /* Vergangene Kampagnen untereinander, damit die
+       Kapitelbilder in der Breite Platz haben */
+    .history-match-expanded .match-campaign-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
     .match-chapter-row {
-        grid-template-columns: minmax(0, 1fr) 38px 38px;
+        grid-template-columns: minmax(0, 1fr) minmax(46px, 20%) minmax(46px, 20%);
         gap: 4px;
         padding: 6px 9px;
-        font-size: 0.66rem;
+        font-size: 0.72rem;
+    }
+
+    .match-chapter-name {
+        gap: 8px;
+    }
+
+    .match-chapter-thumb {
+        width: 46px;
+        height: 26px;
+        flex-basis: 46px;
     }
 
     .match-chapter-head {
@@ -2310,8 +2527,8 @@ footer {
         letter-spacing: 0.3px;
     }
 
-    .match-chapter-name small {
-        font-size: 0.53rem;
+    .match-chapter-text small {
+        font-size: 0.58rem;
     }
 
 
@@ -2610,8 +2827,14 @@ footer {
     }
 
     .match-chapter-row {
-        grid-template-columns: minmax(0, 1fr) 36px 36px;
+        grid-template-columns: minmax(0, 1fr) minmax(40px, 20%) minmax(40px, 20%);
         padding: 6px 8px;
+    }
+
+    .match-chapter-thumb {
+        width: 40px;
+        height: 23px;
+        flex-basis: 40px;
     }
 
 

@@ -51,18 +51,19 @@ url('Springfever2027_cover.png');
 
         <img
         class="team-logo"
+        id="team1Logo"
         src=""
         alt="">
 
         <div>
 
-            <div class="score-team-name">
-                Team A
+            <div class="score-team-name" id="team1Name">
+                Finalist 1
             </div>
 
             <div
-                class="score-team-points blue"
-                id="eaglesTotal">
+                class="score-team-points team-1-text"
+                id="team1Total">
                 0
             </div>
 
@@ -78,13 +79,13 @@ url('Springfever2027_cover.png');
 
         <div>
 
-            <div class="score-team-name">
-                Team B
+            <div class="score-team-name" id="team2Name">
+                Finalist 2
             </div>
 
             <div
-                class="score-team-points red"
-                id="chicksTotal">
+                class="score-team-points team-2-text"
+                id="team2Total">
                 0
             </div>
 
@@ -92,6 +93,7 @@ url('Springfever2027_cover.png');
 
         <img
         class="team-logo"
+        id="team2Logo"
         src=""
         alt="">
 
@@ -104,7 +106,7 @@ url('Springfever2027_cover.png');
 
     <div class="roster-wrapper">
 
-        <div class="roster roster-left">
+        <div class="roster roster-left" id="team1Roster">
 
             <div class="player-left">
                 <span></span>
@@ -134,7 +136,7 @@ url('Springfever2027_cover.png');
         </div>
 
 
-        <div class="roster roster-right">
+        <div class="roster roster-right" id="team2Roster">
 
             <div class="player-right">
                 <img src="">
@@ -187,16 +189,16 @@ url('Springfever2027_cover.png');
         <div class="stat-score">
 
             <span
-                class="eagles-color"
-                id="campaignWinsEagles">
+                class="team-1-text"
+                id="campaignWins1">
                 0
             </span>
 
             <span>:</span>
 
             <span
-                class="chicks-color"
-                id="campaignWinsChicks">
+                class="team-2-text"
+                id="campaignWins2">
                 0
             </span>
 
@@ -211,13 +213,13 @@ url('Springfever2027_cover.png');
 
             <div
                 class="battle-left"
-                id="campaignBarEagles"
+                id="campaignBar1"
                 style="width:50%">
             </div>
 
             <div
                 class="battle-right"
-                id="campaignBarChicks"
+                id="campaignBar2"
                 style="width:50%">
             </div>
 
@@ -225,12 +227,12 @@ url('Springfever2027_cover.png');
 
         <div class="battle-footer">
 
-            <span id="campaignPercentEagles">
-                Team A 50%
+            <span id="campaignPercent1">
+                50%
             </span>
 
-            <span id="campaignPercentChicks">
-                Team B 50%
+            <span id="campaignPercent2">
+                50%
             </span>
 
         </div>
@@ -254,16 +256,16 @@ url('Springfever2027_cover.png');
         <div class="stat-score">
 
             <span
-                class="eagles-color"
-                id="chapterWinsEagles">
+                class="team-1-text"
+                id="chapterWins1">
                 0
             </span>
 
             <span>:</span>
 
             <span
-                class="chicks-color"
-                id="chapterWinsChicks">
+                class="team-2-text"
+                id="chapterWins2">
                 0
             </span>
 
@@ -278,13 +280,13 @@ url('Springfever2027_cover.png');
 
             <div
                 class="battle-left"
-                id="chapterBarEagles"
+                id="chapterBar1"
                 style="width:50%">
             </div>
 
             <div
                 class="battle-right"
-                id="chapterBarChicks"
+                id="chapterBar2"
                 style="width:50%">
             </div>
 
@@ -292,12 +294,12 @@ url('Springfever2027_cover.png');
 
         <div class="battle-footer">
 
-            <span id="chapterPercentEagles">
-                Team A 50%
+            <span id="chapterPercent1">
+                50%
             </span>
 
-            <span id="chapterPercentChicks">
-                Team B 50%
+            <span id="chapterPercent2">
+                50%
             </span>
 
         </div>
@@ -382,6 +384,8 @@ url('Springfever2027_cover.png');
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="../0allgemein/teamdaten.js"></script>
+<script src="event_config.js"></script>
 <script src="7event_youtube.js"></script>
 <script src="7springfever2027_punktescript.js"></script>
 

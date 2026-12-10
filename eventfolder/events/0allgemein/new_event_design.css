@@ -22,8 +22,17 @@
     --color-text: #d0d0d0;
     --color-muted: #888888;
     --color-border: rgba(255, 255, 255, 0.09);
-    --color-blue: #0066b9;
-    --color-red: #8a0000;
+
+    /* Teamfarben (Seite 1 = links, Seite 2 = rechts).
+       Die Werte hier sind der Standard für die älteren Events.
+       Neue Events überschreiben sie per JavaScript mit den
+       Farben aus dem Google Sheet (siehe teamdaten.js). */
+    --team-1-color: #0066b9;
+    --team-1-text: #0066b9;
+    --team-1-shadow: rgba(0, 102, 185, 0.4);
+    --team-2-color: #8a0000;
+    --team-2-text: #8a0000;
+    --team-2-shadow: rgba(138, 0, 0, 0.4);
     --content-width: 1200px;
 }
 
@@ -234,12 +243,14 @@ nav {
     line-height: 1.1;
 }
 
-.blue {
-    color: var(--color-blue);
+.blue,
+.team-1-text {
+    color: var(--team-1-text);
 }
 
-.red {
-    color: var(--color-red);
+.red,
+.team-2-text {
+    color: var(--team-2-text);
 }
 
 .versus {
@@ -398,11 +409,11 @@ nav {
 }
 
 .eagles-color {
-    color: var(--color-blue);
+    color: var(--team-1-text);
 }
 
 .chicks-color {
-    color: var(--color-red);
+    color: var(--team-2-text);
 }
 
 /* Untertitel */
@@ -430,15 +441,15 @@ nav {
 }
 
 .battle-left {
-    background: var(--color-blue);
+    background: var(--team-1-text);
     box-shadow:
-        0 0 12px rgba(0, 102, 185, 0.4);
+        0 0 12px var(--team-1-shadow);
 }
 
 .battle-right {
-    background: var(--color-red);
+    background: var(--team-2-text);
     box-shadow:
-        0 0 12px rgba(138, 0, 0, 0.4);
+        0 0 12px var(--team-2-shadow);
 }
 
 .battle-footer {
@@ -676,12 +687,14 @@ nav {
     font-variant-numeric: tabular-nums;
 }
 
-.score-value.blue {
-    color: var(--color-blue);
+.score-value.blue,
+.score-value.team-1-text {
+    color: var(--team-1-text);
 }
 
-.score-value.red {
-    color: var(--color-red);
+.score-value.red,
+.score-value.team-2-text {
+    color: var(--team-2-text);
 }
 
 /* Fortschrittsbalken */
@@ -694,14 +707,16 @@ nav {
     overflow: hidden;
 }
 
-.progress-blue {
+.progress-blue,
+.team-1-bar {
     height: 100%;
-    background: var(--color-blue);
+    background: var(--team-1-text);
 }
 
-.progress-red {
+.progress-red,
+.team-2-bar {
     height: 100%;
-    background: var(--color-red);
+    background: var(--team-2-text);
 }
 
 /* =========================================================
@@ -732,14 +747,16 @@ nav {
         box-shadow 0.2s ease;
 }
 
-.campaign-video-btn-blue {
-    background: var(--color-blue);
+.campaign-video-btn-blue,
+.team-1-video {
+    background: var(--team-1-color);
 }
 
-.campaign-video-btn-blue:hover {
+.campaign-video-btn-blue:hover,
+.team-1-video:hover {
     transform: translateY(-2px);
     box-shadow:
-        0 0 15px rgba(0, 102, 185, 0.4);
+        0 0 15px var(--team-1-shadow);
 }
 
 .campaign-video-btn-red {
@@ -750,6 +767,16 @@ nav {
     transform: translateY(-2px);
     box-shadow:
         0 0 15px rgba(168, 0, 0, 0.4);
+}
+
+.team-2-video {
+    background: var(--team-2-color);
+}
+
+.team-2-video:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 0 15px var(--team-2-shadow);
 }
 
 .campaign-video-pending {
@@ -849,23 +876,25 @@ nav {
     letter-spacing: 0.8px;
 }
 
-.eagles-score {
-    color: var(--color-blue);
+.eagles-score,
+.team-1-score {
+    color: var(--team-1-text);
     font-weight: 900;
 }
 
-.chicks-score {
-    color: var(--color-red);
+.chicks-score,
+.team-2-score {
+    color: var(--team-2-text);
     font-weight: 900;
 }
 
 .diff-positive {
-    color: var(--color-blue);
+    color: var(--team-1-text);
     font-weight: 900;
 }
 
 .diff-negative {
-    color: var(--color-red);
+    color: var(--team-2-text);
     font-weight: 900;
 }
 
@@ -1208,19 +1237,23 @@ footer {
             minmax(0, 1fr);
         gap: 12px;
     }
-    .campaign-results .campaign-actions-blue {
+    .campaign-results .campaign-actions-blue,
+    .campaign-results .team-1-actions {
         grid-column: 1;
         grid-row: 1;
     }
-    .campaign-results .team-result-blue {
+    .campaign-results .team-result-blue,
+    .campaign-results .team-result-1 {
         grid-column: 2;
         grid-row: 1;
     }
-    .campaign-results .team-result-red {
+    .campaign-results .team-result-red,
+    .campaign-results .team-result-2 {
         grid-column: 2;
         grid-row: 2;
     }
-    .campaign-results .campaign-actions-red {
+    .campaign-results .campaign-actions-red,
+    .campaign-results .team-2-actions {
         grid-column: 1;
         grid-row: 2;
     }

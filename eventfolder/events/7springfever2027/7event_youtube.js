@@ -1,58 +1,78 @@
+/* ======================================
+   VIDEOS JE KAMPAGNE
+   youtube1 = POV von Finalist 1 (links)
+   youtube2 = POV von Finalist 2 (rechts)
+====================================== */
+
 const campaignMeta = {
 
     "Infektionszentrum": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Die Brücke": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Dunkler Karneval": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Sumpffieber": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Sturmflut": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Die Gemeinde": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "The Sacrifice": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Mercy Hospital": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Crash Course": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Todeszone": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Flug zur Hölle": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Blutdurst": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Kalter Strom": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 
     "Das letzte Gefecht": {
-        youtube: ""
+        youtube1: "",
+        youtube2: ""
     },
 };

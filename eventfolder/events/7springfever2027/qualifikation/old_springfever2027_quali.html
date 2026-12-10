@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Springfever 2027 – Die Online-Qualifikation zum großen Left 4 Dead 2 LAN-Finale. Verfolge Spielplan, Ergebnisse und Rangliste."
+    >
+
+    <title>Springfever 2027 – Online-Qualifikation</title>
+
+    <link rel="stylesheet" href="springfever2027_quali.css">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <nav>
+        <div class="nav-container">
+
+            <div class="logo">
+                <a href="../../../../index.html">
+                    <img
+                        src="../../../../indexfolder/startseitenfotos/nav-logo.PNG"
+                        alt="L4D2 LAN"
+                    >
+                </a>
+            </div>
+
+            <ul class="nav-links">
+                <li>
+                    <a href="../../../../index.html">Startseite</a>
+                </li>
+
+                <li>
+                    <a href="../../../../events.html" class="active">Events</a>
+                </li>
+
+                <li>
+                    <a href="../../../../spieler.html">Spieler</a>
+                </li>
+            </ul>
+
+        </div>
+    </nav>
+
+
+    <!-- =====================================================
+         HERO
+    ====================================================== -->
+
+    <header class="season-hero">
+
+        <div class="season-hero-overlay"></div>
+
+        <div class="season-hero-content">
+
+            <div class="season-label">
+                ONLINE QUALIFIKATION
+            </div>
+
+            <h1>SPRINGFEVER 2027</h1>
+
+            <p class="season-subtitle">
+                DER WEG ZUM LAN-FINALE
+            </p>
+
+            <div class="season-meta">
+
+                <div class="meta-item">
+                    <span class="meta-label">SAISON</span>
+                    <strong>Frühling 27</strong>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">TEAMS</span>
+                    <strong>3 Teams</strong>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">MODUS</span>
+                    <strong>Confogl</strong>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-label">FINALPLÄTZE</span>
+                    <strong>2 Teams</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         RANGLISTE
+    ====================================================== -->
+
+    <section class="ranking-section" id="rangliste">
+
+        <div class="section-heading">
+
+            <div class="ranking-heading">
+
+                <h2>AKTUELLE RANGLISTE</h2>
+
+            </div>
+
+            <div class="ranking-status">
+
+                <span class="status-dot"></span>
+
+                <span>LIVE-WERTUNG</span>
+
+            </div>
+
+        </div>
+
+
+        <div class="ranking-card">
+
+            <!-- TABELLENKOPF -->
+
+            <div class="ranking-table-header">
+
+                <span>PLATZ</span>
+
+                <span>TEAM &amp; SPIELER</span>
+
+                <span>BEGEGNUNGEN</span>
+
+                <span>PUNKTE</span>
+
+            </div>
+
+
+            <!-- DYNAMISCHE RANGLISTE -->
+
+            <div id="rankingContainer">
+
+                <div class="ranking-row">
+
+                    <div class="ranking-position">
+                        –
+                    </div>
+
+                    <div class="ranking-team">
+
+                        <div>
+                            <strong>Rangliste wird geladen</strong>
+                            <span>Bitte warten</span>
+                        </div>
+
+                    </div>
+
+                    <div class="ranking-games">
+                        –
+                    </div>
+
+                    <div class="ranking-points">
+                        –
+                    </div>
+
+                    <div class="ranking-status-cell">
+                        –
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RANGLISTEN-FOOTER -->
+
+            <div class="ranking-footer">
+
+
+                <!-- KAMPAGNENFORTSCHRITT -->
+
+                <div class="ranking-progress">
+
+                    <div class="ranking-progress-label">
+
+                        <span>SAISONFORTSCHRITT</span>
+
+                        <strong id="completedMatchProgress">
+                            0 / 12 BEGEGNUNGEN
+                        </strong>
+
+                    </div>
+
+                    <div class="season-progress">
+
+                        <div class="season-progress-fill"
+                            id="seasonProgressFill"
+                            style="width: 0%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         ANSTEHENDE BEGEGNUNGEN
+    ====================================================== -->
+
+    <section class="schedule-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>ANSTEHENDE BEGEGNUNGEN</h2>
+
+            </div>
+
+            <span
+                class="section-counter"
+                id="upcomingMatchCount"
+            >
+                0 BEGEGNUNGEN
+            </span>
+
+        </div>
+
+
+        <div
+            class="schedule-list"
+            id="upcomingMatchesContainer"
+        >
+
+            <div class="empty-results">
+
+                <h3>SPIELE WERDEN GELADEN</h3>
+
+                <p>
+                    Die anstehenden Begegnungen werden geladen.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         MATCH HISTORY
+    ====================================================== -->
+
+    <section class="history-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>VERGANGENE BEGEGNUNGEN</h2>
+
+            </div>
+
+            <span class="section-counter">
+                MATCH HISTORY
+            </span>
+
+        </div>
+
+
+        <div id="matchHistoryContainer">
+
+            <div class="empty-results">
+
+                <div class="empty-results-icon">
+                    —
+                </div>
+
+                <h3>NOCH KEINE ABGESCHLOSSENEN BEGEGNUNGEN</h3>
+
+                <p>
+                    Sobald beide Kampagnen einer Begegnung abgeschlossen sind,
+                    erscheinen hier die Ergebnisse.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         LAN-FINALE
+    ====================================================== -->
+
+    <section class="final-section">
+
+        <div class="final-background"></div>
+
+        <div class="final-content">
+
+            <span class="section-eyebrow">
+                THE FINAL DESTINATION
+            </span>
+
+            <h2>SPRINGFEVER 2027</h2>
+
+            <p class="final-subtitle">
+                DAS GROSSE LAN-FINALE
+            </p>
+
+
+            <div class="final-qualification">
+
+                <div class="final-qualification-team">
+
+                    <strong>
+                        PLATZ 1
+                    </strong>
+
+                </div>
+
+
+                <div class="final-vs">
+                    VS
+                </div>
+
+
+                <div class="final-qualification-team">
+
+                    <strong>
+                        PLATZ 2
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <a
+                href="../7springfever2027.html"
+                class="final-button"
+            >
+                ZUM LAN-EVENT
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer>
+
+        <div class="footer-content">
+
+            <p>
+                © 2026 L4D2 LAN Community
+            </p>
+
+            <span id="lastUpdate">
+                Daten werden geladen
+            </span>
+
+        </div>
+
+    </footer>
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <script src="quali_script.js"></script>
+
+</body>
+</html>
