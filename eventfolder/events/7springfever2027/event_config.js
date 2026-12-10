@@ -24,7 +24,7 @@ const EVENT_CONFIG = {
 
         // Tab "Finale" (Platz | Team_ID). Leer lassen ("") =
         // Finalisten kommen immer automatisch aus der Rangliste.
-        finale: ""
+        finale: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?gid=907294960&single=true&output=csv"
 
     },
 
@@ -32,7 +32,7 @@ const EVENT_CONFIG = {
     lan: {
 
         ergebnisse:
-            "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?output=csv"
+            "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?gid=0&single=true&output=csv"
 
     },
 
