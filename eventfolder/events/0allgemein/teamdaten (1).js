@@ -303,30 +303,37 @@ const TeamDaten = (() => {
         return current;
     }
 
-    function darker(rgb, amount) {
-        const hsl = rgbToHsl(rgb);
-        hsl.l = Math.max(0, hsl.l - amount);
-        return hslToRgb(hsl);
-    }
-
     function rgba({ r, g, b }, alpha) {
         return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
     }
 
     // Alle Farbvarianten eines Teams.
     // color      = Grundfarbe aus dem Sheet (Balken, Flächen)
-    // text       = helle, gut lesbare Variante (Namen, Punkte)
-    // muted      = gedämpfte Variante (Punkte des Verlierers)
+    // text       = Schriftfarbe (Namen, Punkte); je nach farbKontrast
+    //              exakt die Grundfarbe oder eine aufgehellte Variante
+    // muted      = etwas transparentere Variante (Punkte des Verlierers)
     // glow       = Leuchten für die Siegerpunktzahl
+    // Mindestkontrast für Schrift aus event_config.js (farbKontrast).
+    // 0 = Farben exakt wie im Sheet, nichts wird aufgehellt.
+    function contrastSetting() {
+        if (typeof EVENT_CONFIG !== "undefined" &&
+            Number.isFinite(EVENT_CONFIG.farbKontrast)) {
+            return EVENT_CONFIG.farbKontrast;
+        }
+
+        return 0;
+    }
+
     function buildColors(value) {
         const base = parseHex(value) || parseHex(FALLBACK_COLOR);
-        const text = readableVariant(base, 5.5);
-        const muted = darker(text, 0.1);
+        const minContrast = contrastSetting();
+        const text = minContrast > 0 ? readableVariant(base, minContrast) : base;
 
         return {
             color: toHex(base),
             text: toHex(text),
-            muted: toHex(muted),
+            // Gleicher Farbton, nur etwas transparenter (Verliererpunkte)
+            muted: rgba(text, 0.65),
             glow: rgba(text, 0.8),
             glowSoft: rgba(text, 0.45),
             shadow: rgba(base, 0.45)

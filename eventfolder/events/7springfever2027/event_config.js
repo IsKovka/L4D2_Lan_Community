@@ -24,7 +24,7 @@ const EVENT_CONFIG = {
 
         // Tab "Finale" (Platz | Team_ID). Leer lassen ("") =
         // Finalisten kommen immer automatisch aus der Rangliste.
-        finale: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?gid=907294960&single=true&output=csv"
+        finale: ""
 
     },
 
@@ -32,7 +32,7 @@ const EVENT_CONFIG = {
     lan: {
 
         ergebnisse:
-            "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?gid=0&single=true&output=csv"
+            "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?output=csv"
 
     },
 
@@ -40,6 +40,13 @@ const EVENT_CONFIG = {
     kampagnenProBegegnung: 2,
 
     // Anzahl der Finalplätze (Platz 1 links, Platz 2 rechts)
-    finalplaetze: 2
+    finalplaetze: 2,
+
+    // Lesbarkeit der Teamfarben als Schrift auf dunklem Hintergrund.
+    // 0   = Farben exakt wie im Sheet (keine Aufhellung)
+    // 3   = leicht aufhellen, nur sehr dunkle Farben
+    // 4.5 = gut lesbar (Webstandard)
+    // 5.5 = sehr hell
+    farbKontrast: 0
 
 };
