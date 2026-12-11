@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 
@@ -6,10 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>L4D2 LAN</title>
+    <title>SafeRoom LAN</title>
 
     <link rel="stylesheet" href="indexfolder/index.css">
-    <script defer src="indexfolder/timer.js"></script>
+
+    <!-- Sheet-Daten für den Hero (gleiche Quelle wie die Quali-Seite) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script defer src="eventfolder/events/0allgemein/teamdaten.js"></script>
+    <script defer src="eventfolder/events/7springfever2027/event_config.js"></script>
+    <script defer src="indexfolder/startseite.js"></script>
 </head>
 
 <body>
@@ -21,24 +25,16 @@
     <nav>
         <div class="nav-container">
 
-            <div class="logo">
+            <a class="logo" href="index.html">
                 <img
                     src="indexfolder/startseitenfotos/nav-logo.PNG"
-                    alt="L4D2 LAN">
-            </div>
+                    alt="SafeRoom LAN">
+            </a>
 
             <ul class="nav-links">
-                <li>
-                    <a href="index.html" class="active">Startseite</a>
-                </li>
-
-                <li>
-                    <a href="events.html">Events</a>
-                </li>
-
-                <li>
-                    <a href="spieler.html">Spieler</a>
-                </li>
+                <li><a href="index.html" class="active">Startseite</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="spieler.html">Spieler</a></li>
             </ul>
 
         </div>
@@ -47,76 +43,58 @@
 
     <!-- ===================================
          HERO
+         Inhalt wird von startseite.js je nach
+         Phase gesetzt. Der Text hier ist der
+         Stand ohne JavaScript.
     ==================================== -->
 
     <header class="hero">
 
-        <div class="hero-overlay"></div>
-
         <div class="hero-content">
 
-            <span class="hero-subtitle">
+            <span class="hero-subtitle" id="heroSubtitle">
                 NÄCHSTES EVENT
             </span>
 
-            <h1>WINTERMAJOR 2026</h1>
+            <h1 id="heroTitle">SPRINGFEVER 2027</h1>
+
+            <span class="hero-tagline" id="heroTagline">
+                ONLINE-QUALIFIKATION
+            </span>
 
 
-            <!-- COUNTDOWN -->
+            <!-- STATUS / COUNTDOWN -->
 
-        <div class="countdown-box">
-
-        <span class="countdown-label" id="countdownLabel">
-        Startet in:
-        </span>
-
-        <div id="countdown" aria-live="polite">
-                00T 00:00:00
-        </div>
-
-        </div>
+            <div class="hero-status" id="heroStatus">
+                <span class="hero-status-dot" aria-hidden="true"></span>
+                <span class="hero-status-text" id="heroStatusText" aria-live="polite">
+                    Start voraussichtlich ab 05.01.2027
+                </span>
+                <span class="hero-badge" id="heroBadge">VORLÄUFIG</span>
+            </div>
 
 
-            <!-- MATCH CARD -->
+            <!-- TEAMS (aus dem Sheet) -->
 
-            <div class="match-card">
-
-                <div class="team-card">
-
-                    <img
-                        src="indexfolder/startseitenfotos/wolves.PNG"
-                        alt="Team Wolves">
-
-                    <h3>WOLVES</h3>
-
-                </div>
+            <div class="hero-teams" id="heroTeams"></div>
 
 
-                <div class="versus-section">
+            <!-- LIVE: NÄCHSTES MATCH + TABELLE (aus dem Sheet) -->
 
-                    <h2>VS</h2>
-
-                    <a
-                        href="eventfolder/events/6wintermajor2026/6wintermajor2026.html"
-                        class="primary-btn">
-
-                        ZUM EVENT
-
-                    </a>
-
-                </div>
+            <div class="hero-live" id="heroLive" hidden></div>
 
 
-                <div class="team-card">
+            <p class="hero-note" id="heroNote">
+                3 Teams · 2 Plätze für das LAN-Finale
+            </p>
 
-                    <img
-                        src="indexfolder/startseitenfotos/sharks.PNG"
-                        alt="Team Sharks">
-
-                    <h3>SHARKS</h3>
-
-                </div>
-
+            <div class="hero-actions" id="heroActions">
+                <a
+                    href="eventfolder/events/7springfever2027/qualifikation/springfever2027_quali.html"
+                    class="primary-btn"
+                    id="heroButton">
+                    ZUR QUALIFIKATION
+                </a>
             </div>
 
         </div>
@@ -125,129 +103,79 @@
 
 
     <!-- ===================================
-         STATISTIKEN
-    ==================================== -->
-
-    <section class="stats-section">
-
-        <div class="stat-box">
-
-            <span class="stat-number">10</span>
-
-            <span class="stat-label">
-                Spieler
-            </span>
-
-        </div>
-
-
-        <div class="stat-box">
-
-            <span class="stat-number">7</span>
-
-            <span class="stat-label">
-                Events
-            </span>
-
-        </div>
-
-
-        <div class="stat-box">
-
-            <span class="stat-number">4</span>
-
-            <span class="stat-label">
-                Teams
-            </span>
-
-        </div>
-
-
-        <div class="stat-box">
-
-            <span class="stat-number">319.117</span>
-
-            <span class="stat-label">
-                Punkte insgesamt
-            </span>
-
-        </div>
-
-    </section>
-
-
-    <!-- ===================================
          DASHBOARD
-         OBEN: NEWS + HIGHLIGHTS
-         UNTEN: EVENTS + VERGANGENE LANs
+         Handy: alles untereinander
+         Desktop: News | Highlights, darunter Events
     ==================================== -->
 
-    <section class="dashboard">
+    <main class="dashboard">
 
 
         <!-- ===================================
              NEWS & UPDATES
+             Die erste Meldung ist die große Karte,
+             alle weiteren sind kompakte Zeilen.
         ==================================== -->
 
-        <div class="panel news-panel">
+        <section class="panel news-panel">
 
             <div class="panel-header">
-
                 <h2>News &amp; Updates</h2>
-
             </div>
 
 
-            <div class="news-list">
+            <!-- NEWS 3 (AKTUELL, GROSS) -->
 
+            <article class="news-feature">
 
-                <!-- NEWS 3 -->
+                <img
+                    src="eventfolder/events/6wintermajor2026/Wintermajor2026_cover.png"
+                    alt="Wintermajor 2026">
 
-                <div class="news-item">
+                <div class="news-feature-content">
 
-                    <img
-                        src="eventfolder/events/6wintermajor2026/Wintermajor2026_cover.png"
-                        alt="Wintermajor 2026">
+                    <span class="news-kicker">Wintermajor 2026</span>
 
-                    <div class="news-content">
+                    <h3>Sieger: Sharks</h3>
 
-                        <h4>
-                            Wintermajor 2026 Sieger: Sharks.
-                        </h4>
+                    <p class="news-text" id="newsText">
+                        Im Match der Matches ging es um die Ehre der Sharks, sowie um die Aufstiegsgeschichte der Wolves.
+                        Beide Teams lieferten sich einen langen und herausfordernden Kampf. Zum Schluss siegte die Ausdauer
+                        der Sharks. Das Kopf an Kopf Rennen entschied sich in den letzten Kampagnen, was für durchgehende
+                        Spannung sorgte. Diese Lan werden wir so schnell nicht vergessen.
+                    </p>
 
-                        <p>
-                            Im Match der Matches ging es um die Ehre der Sharks, sowie um die Aufstiegsgeschichte der Wolves. 
-                            Beide Teams lieferten sich einen langen und herausfordernden Kampf. Zum Schluss siegte die Ausdauer 
-                            der Sharks. Das Kopf an Kopf Rennen entschied sich in den letzten Kampagnen, was für durchgehende 
-                            Spannung sorgte. Diese Lan werden wir so schnell nicht vergessen.
-                        </p>
-
-                    </div>
+                    <button
+                        class="news-more"
+                        type="button"
+                        aria-controls="newsText"
+                        aria-expanded="false">
+                        Weiterlesen ›
+                    </button>
 
                 </div>
-                
+
+            </article>
+
+
+            <div class="row-list">
+
                 <!-- NEWS 2 -->
 
-                <div class="news-item">
+                <div class="row-item">
 
                     <img
+                        class="row-thumb"
                         src="eventfolder/events/5summerjam2026/Summerjam2026_cover.png"
-                        alt="Summerjam 2026">
+                        alt="">
 
-                    <div class="news-content">
-
-                        <h4>
-                            Summerjam 2026 Sieger: Eagles.
-                        </h4>
-
-                        <p>
-                            Die Old-Gen hat gezeigt, dass Erfahrung
-                            und Map-knowledge wichtiger sind als die
-                            junge Dynamik. Allerdings wird das nicht
-                            das letzte Mal sein. Vielleicht wird es
-                            eine Revanche geben.
+                    <div class="row-content">
+                        <h3>Summerjam 2026 Sieger: Eagles</h3>
+                        <p class="row-text">
+                            Die Old-Gen hat gezeigt, dass Erfahrung und Map-Knowledge
+                            wichtiger sind als die junge Dynamik. Vielleicht gibt es
+                            eine Revanche.
                         </p>
-
                     </div>
 
                 </div>
@@ -255,48 +183,40 @@
 
                 <!-- NEWS 1 -->
 
-                <div class="news-item">
+                <div class="row-item">
 
                     <img
+                        class="row-thumb"
                         src="indexfolder/startseitenfotos/startseiten_update.png"
-                        alt="Neuer Look für die Website">
+                        alt="">
 
-                    <div class="news-content">
-
-                        <h4>
-                            Neuer Look für die Website
-                        </h4>
-
-                        <p>
-                            Nach monatelangem Aufschieben kriegt
-                            die Website einen neuen Anstrich.
+                    <div class="row-content">
+                        <h3>Neuer Look für die Website</h3>
+                        <p class="row-text">
+                            Nach monatelangem Aufschieben kriegt die Website
+                            einen neuen Anstrich.
                         </p>
-
                     </div>
 
                 </div>
 
-
             </div>
 
-        </div>
+        </section>
 
 
         <!-- ===================================
              YOUTUBE HIGHLIGHTS
         ==================================== -->
 
-        <div class="panel highlights-panel">
+        <section class="panel highlights-panel">
 
             <div class="panel-header">
-
                 <h2>Highlights</h2>
-
             </div>
 
 
             <div class="highlights-list">
-
 
                 <!-- HIGHLIGHT 1 -->
 
@@ -304,30 +224,16 @@
                     class="highlight-video"
                     href="https://www.youtube.com/watch?v=qKj6Jx4Bgj0"
                     target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="YouTube-Highlight 1 ansehen">
-
-
-                    <h3>
-                        Summerjam 2026 – Highlight 1
-                    </h3>
-
+                    rel="noopener noreferrer">
 
                     <div class="highlight-thumbnail">
-
                         <img
                             src="indexfolder/startseitenfotos/Summerjam20261.png"
-                            alt="Vorschaubild des ersten YouTube-Highlights">
-
-                        <span
-                            class="highlight-play"
-                            aria-hidden="true">
-
-                            ▶
-
-                        </span>
-
+                            alt="Vorschaubild Summerjam 2026 – Highlight 1">
+                        <span class="highlight-play" aria-hidden="true">▶</span>
                     </div>
+
+                    <h3>Summerjam 2026 – Highlight 1</h3>
 
                 </a>
 
@@ -338,241 +244,161 @@
                     class="highlight-video"
                     href="https://www.youtube.com/watch?v=ozixhYQBOnQ"
                     target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="YouTube-Highlight 2 ansehen">
-
-
-                    <h3>
-                        Summerjam 2026 – Highlight 2
-                    </h3>
-
+                    rel="noopener noreferrer">
 
                     <div class="highlight-thumbnail">
-
                         <img
                             src="indexfolder/startseitenfotos/Highlight1.png"
-                            alt="Vorschaubild des zweiten YouTube-Highlights">
-
-                        <span
-                            class="highlight-play"
-                            aria-hidden="true">
-
-                            ▶
-
-                        </span>
-
+                            alt="Vorschaubild Summerjam 2026 – Highlight 2">
+                        <span class="highlight-play" aria-hidden="true">▶</span>
                     </div>
 
-                </a>
+                    <h3>Summerjam 2026 – Highlight 2</h3>
 
+                </a>
 
             </div>
 
 
-            <!-- HINWEIS ZU DEN AUFNAHMEN -->
-
             <p class="highlights-note">
-
-                Schicke Kovka die E-Mail-Adresse, mit der du bei
-                YouTube registriert bist. Er schaltet dir den Zugriff
-                auf die Kapitelaufnahmen frei.
-
+                Kapitelaufnahmen: Schick Kovka die E-Mail-Adresse, mit der du
+                bei YouTube registriert bist. Er schaltet dich frei.
             </p>
 
-        </div>
+        </section>
 
 
         <!-- ===================================
              EVENTS & LANs
-             VOLLE BREITE
         ==================================== -->
 
-        <div class="panel events-panel">
-
+        <section class="panel events-panel">
 
             <div class="panel-header">
-
                 <h2>Events &amp; LANs</h2>
-
-                <a href="events.html">
-                    Alle ansehen
-                </a>
-
+                <a href="events.html">Alle ansehen ›</a>
             </div>
 
 
             <div class="events-columns">
 
 
-                <!-- ===================================
-                     KOMMENDE EVENTS
-                ==================================== -->
+                <!-- KOMMENDE EVENTS -->
 
-                <div class="event-group upcoming-events">
+                <div class="event-group">
 
-                    <h3 class="event-group-title">
-                        Kommende Events
-                    </h3>
+                    <h3 class="event-group-title">Kommend</h3>
 
-
-                    <div class="event-list">
-
+                    <div class="row-list">
 
                         <!-- SPRINGFEVER 27 -->
 
-                        <div class="event-item">
+                        <a
+                            class="row-item row-link"
+                            href="eventfolder/events/7springfever2027/qualifikation/springfever2027_quali.html">
 
-    <img
-        src="eventfolder/events/7springfever2027/7springfever2027_cover.png"
-        alt="Springfever 2027">
+                            <img
+                                class="row-thumb"
+                                src="eventfolder/events/7springfever2027/7springfever2027_cover.png"
+                                alt="">
 
-    <div class="event-content">
+                            <div class="row-content">
+                                <h3>Springfever 2027</h3>
+                                <p class="row-text">Online-Quali · 2 Plätze fürs LAN-Finale</p>
+                                <span class="tag tag-active">Quali</span>
+                            </div>
 
-        <h3>
-            Springfever 2027
-        </h3>
+                            <span class="row-arrow" aria-hidden="true">›</span>
 
-        <p>
-            Drei Teams. Eine Online-Qualifikation.
-            Zwei Plätze für das große LAN-Finale.
-        </p>
+                        </a>
 
-        <a
-            href="eventfolder/events/7springfever2027/qualifikation/springfever2027_quali.html"
-            class="qualification-btn">
 
-            ZUR ONLINE-QUALIFIKATION
+                        <!-- SUMMERJAM 27 -->
 
-        </a>
+                        <a
+                            class="row-item row-link"
+                            href="eventfolder/events/8summerjam2027/8summerjam2027.html">
 
-    </div>
+                            <img
+                                class="row-thumb"
+                                src="eventfolder/events/8summerjam2027/8Summerjam2027_cover.png"
+                                alt="">
 
-</div>
+                            <div class="row-content">
+                                <h3>Summerjam 2027</h3>
+                                <p class="row-text">Es ist klar, dass es passieren wird, wir wissen nur noch nicht was genau.</p>
+                                <span class="tag">Infos folgen</span>
+                            </div>
 
-                        <!-- Summerjam 27 -->
+                            <span class="row-arrow" aria-hidden="true">›</span>
 
-                        <div class="event-item">
+                        </a>
 
-    <img
-        src="eventfolder/events/8summerjam2027/8Summerjam2027_cover.png"
-        alt="Summerjam 2027">
-
-    <div class="event-content">
-
-        <h3>
-            Summerjam 2027
-        </h3>
-
-        <p>
-            Es ist klar, dass es passieren wird, wir wissen nur noch nicht was genau.
-        </p>
-
-        <a
-            href="eventfolder/events/8summerjam2027/8summerjam2027.html"
-            class="qualification-btn">
-
-            ZUR ONLINE-QUALIFIKATION
-
-        </a>
-
-    </div>
-
-</div>
-                        
                     </div>
 
                 </div>
 
 
-                <!-- ===================================
-                     VERGANGENE LANs
-                ==================================== -->
+                <!-- VERGANGENE LANs -->
 
-                <div class="event-group past-lans">
+                <div class="event-group">
 
-                    <h3 class="event-group-title">
-                        Vergangene LANs
-                    </h3>
+                    <h3 class="event-group-title">Vergangene LANs</h3>
 
+                    <div class="row-list">
 
-                    <div class="event-list">
+                        <!-- WINTERMAJOR 26 -->
 
-
-                        <!-- WINTERMAJOR -->
-
-                        <div class="event-item">
+                        <a
+                            class="row-item row-link"
+                            href="eventfolder/events/6wintermajor2026/6wintermajor2026.html">
 
                             <img
+                                class="row-thumb"
                                 src="eventfolder/events/6wintermajor2026/Wintermajor2026_cover.png"
-                                alt="Wintermajor 2026">
+                                alt="">
 
-                            <div class="event-content">
-
-                                <h3>
-                                    Wintermajor 2026
-                                </h3>
-
-                                <p>
-                                    Die Wolves wurden erneut
-                                    herausgefordert. Im Winter zeigt
-                                    sich der klare Sieger.
-                                </p>
-
-                                <a
-            href="eventfolder/events/6wintermajor2026/6wintermajor2026.html"
-            class="qualification-btn">
-
-            ZUM RÜCKBLICK
-
-        </a>
-
+                            <div class="row-content">
+                                <h3>Wintermajor 2026</h3>
+                                <p class="row-text">Sieger: <strong>Sharks</strong></p>
+                                <span class="row-cta">Zum Rückblick</span>
                             </div>
 
-                        </div>
-                        <!-- SUMMERJAM 26-->
+                            <span class="row-arrow" aria-hidden="true">›</span>
 
-                        <div class="event-item">
+                        </a>
+
+
+                        <!-- SUMMERJAM 26 -->
+
+                        <a
+                            class="row-item row-link"
+                            href="eventfolder/events/5summerjam2026/5summerjam2026.html">
 
                             <img
+                                class="row-thumb"
                                 src="eventfolder/events/5summerjam2026/Summerjam2026_cover.png"
-                                alt="Summerjam 2026">
+                                alt="">
 
-                            <div class="event-content">
-
-                                <h3>
-                                    Summerjam 2026
-                                </h3>
-
-                                <p>
-                                    Die Eagles sichern sich den Sieg.
-                                    Die Old-Gen setzt sich gegen die
-                                    Konkurrenz durch.
-                                </p>
-
-                                <a
-            href="eventfolder/events/6wintermajor2026/6wintermajor2026.html"
-            class="qualification-btn">
-
-            ZUM RÜCKBLICK
-
-        </a>
-
+                            <div class="row-content">
+                                <h3>Summerjam 2026</h3>
+                                <p class="row-text">Sieger: <strong>Eagles</strong></p>
+                                <span class="row-cta">Zum Rückblick</span>
                             </div>
 
-                        </div>
+                            <span class="row-arrow" aria-hidden="true">›</span>
 
+                        </a>
 
                     </div>
 
                 </div>
-
 
             </div>
 
-        </div>
+        </section>
 
-
-    </section>
+    </main>
 
 
     <!-- ===================================
@@ -580,13 +406,11 @@
     ==================================== -->
 
     <footer>
-
-        <p>
-            © 2026 L4D2 LAN Community
-        </p>
-
+        <div class="footer-container">
+            <p>© 2026 SafeRoom LAN</p>
+            <p><span class="footer-points">319.117</span> Punkte erspielt</p>
+        </div>
     </footer>
-
 
 </body>
 </html>
