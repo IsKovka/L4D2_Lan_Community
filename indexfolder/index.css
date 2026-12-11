@@ -271,13 +271,50 @@ nav {
     font-weight: 700;
 }
 
-/* Countdown: Zahlen in Orange, gleich breite Ziffern */
-.hero-status-text.is-countdown {
+/* Bestätigter Termin: Datum / Startzeit / Restzeit untereinander */
+.hero-status.is-date {
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 14px 26px;
+}
+
+.hero-status.is-date .hero-status-dot {
+    display: none;
+}
+
+.hero-status-text.is-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.status-date {
+    color: var(--color-white);
+
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+
+.status-time {
+    color: #aaaaaa;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.status-countdown {
+    margin-top: 3px;
+
     color: var(--color-orange);
 
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
-    font-variant-numeric: tabular-nums;
 }
 
 .hero-badge {
@@ -764,6 +801,7 @@ nav {
 
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -857,6 +895,7 @@ nav {
 
     display: -webkit-box;
     -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -1153,8 +1192,20 @@ footer {
         font-size: 14px;
     }
 
-    .hero-status-text.is-countdown {
-        font-size: 20px;
+    .hero-status.is-date {
+        padding: 16px 34px;
+    }
+
+    .status-date {
+        font-size: 30px;
+    }
+
+    .status-time {
+        font-size: 12px;
+    }
+
+    .status-countdown {
+        font-size: 16px;
     }
 
     .hero-teams {
@@ -1258,6 +1309,7 @@ footer {
 
     .row-text {
         -webkit-line-clamp: 2;
+        line-clamp: 2;
     }
 
 
