@@ -29,7 +29,7 @@ const EVENT_CONFIG = {
         // Tab "Startseite" (Einstellung | Wert): Phase und Termine
         // für den Hero der Startseite. Leer lassen ("") = es gelten
         // die Standardwerte oben in indexfolder/startseite.js.
-        startseite: ""
+        startseite: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbGuQj2xs_VuNjc927UZJ3D1lm2Dzxnzu2zdwKEjlQK_q5QIFM1BoDxqlS0Y66aiw-yxLT1D6YE-60/pub?gid=646734875&single=true&output=csv"
 
     },
 
