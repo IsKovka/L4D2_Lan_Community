@@ -3,15 +3,26 @@
    Steuert den Hero (Status, Countdown, Teams, nächstes Match)
    und den "Weiterlesen"-Knopf der News.
 
-   Pflege: Nur der Block STARTSEITE unten muss angepasst
-   werden. Teams, Logos, Farben, Spielplan und Punkte kommen
-   aus dem Google Sheet (event_config.js), genau wie auf der
-   Quali-Seite.
+   Pflege: Phase und Termine stehen im Quali-Sheet im Tab
+   "Startseite" (Spalten: Einstellung | Wert). Erlaubte
+   Einstellungen:
+
+     Phase           quali  oder  finale
+     Eventname       z. B. SPRINGFEVER 2027
+     Quali_Start     z. B. 05.01.2027 18:00  (leer = noch offen)
+     Quali_Hinweis   Text, solange Quali_Start leer ist
+     Finale_Start    z. B. 14.03.2027 10:00  (leer = noch offen)
+     Finale_Hinweis  Text, solange Finale_Start leer ist
+
+   Fehlt der Tab oder eine Zeile, gelten die Standardwerte
+   im Block STARTSEITE unten. Teams, Logos, Farben, Spielplan
+   und Punkte kommen wie auf der Quali-Seite aus dem Sheet.
 ========================================================= */
 
 
 /* =========================================================
-   1. EINSTELLUNGEN – HIER PFLEGEN
+   1. STANDARDWERTE
+   Werden vom Sheet-Tab "Startseite" überschrieben.
 ========================================================= */
 
 const STARTSEITE = {
@@ -566,6 +577,47 @@ function initNewsToggle() {
    10. START
 ========================================================= */
 
+// Name im Sheet -> Feld in STARTSEITE
+const SHEET_SETTINGS = {
+    "phase": (value) => {
+        const phase = value.toLowerCase();
+        if (phase === "quali" || phase === "finale") STARTSEITE.phase = phase;
+    },
+    "eventname": (value) => { STARTSEITE.eventName = value; },
+    "quali_start": (value) => { STARTSEITE.quali.start = value; },
+    "quali_hinweis": (value) => { STARTSEITE.quali.vorlaeufig = value; },
+    "finale_start": (value) => { STARTSEITE.finale.start = value; },
+    "finale_hinweis": (value) => { STARTSEITE.finale.vorlaeufig = value; }
+};
+
+// Liest den Tab "Startseite". Eine leere Zelle bei Start
+// bedeutet "Termin offen" und überschreibt den Standardwert.
+async function loadSettings() {
+    const url = EVENT_CONFIG.quali.startseite;
+    if (!url) return;
+
+    try {
+        const rows = await TeamDaten.loadCSV(url, ["Einstellung", "Wert"]);
+
+        rows.forEach(row => {
+            const key = cleanText(row.Einstellung).toLowerCase();
+            const apply = SHEET_SETTINGS[key];
+            if (apply) apply(cleanText(row.Wert));
+        });
+    } catch (error) {
+        console.error("Tab \"Startseite\" nicht geladen, Standardwerte aktiv:", error);
+    }
+}
+
+async function loadTeamData() {
+    try {
+        return await TeamDaten.loadQualification(EVENT_CONFIG.quali);
+    } catch (error) {
+        console.error("Sheet-Daten für die Startseite nicht geladen:", error);
+        return null;
+    }
+}
+
 async function loadSheetData() {
     if (!hasTeamData) return null;
 
@@ -574,12 +626,9 @@ async function loadSheetData() {
         spielerPfad: STARTSEITE.pfade.spieler
     });
 
-    try {
-        return await TeamDaten.loadQualification(EVENT_CONFIG.quali);
-    } catch (error) {
-        console.error("Sheet-Daten für die Startseite nicht geladen:", error);
-        return null;
-    }
+    const [, data] = await Promise.all([loadSettings(), loadTeamData()]);
+
+    return data;
 }
 
 function renderHero(data) {
@@ -597,13 +646,11 @@ async function initStartseite() {
 
     if (!hero.subtitle) return;
 
-    // Sofort ohne Sheet anzeigen (Countdown, Texte),
-    // danach mit Teams und Punkten ergänzen.
-    renderHero(null);
-
+    // Erst Termine und Teams aus dem Sheet holen, dann einmal
+    // zeichnen. Bis dahin steht der Text aus index.html da.
     const data = await loadSheetData();
 
-    if (data) renderHero(data);
+    renderHero(data);
 }
 
 initStartseite();

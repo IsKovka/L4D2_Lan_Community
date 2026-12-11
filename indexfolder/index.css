@@ -98,9 +98,9 @@ nav {
     display: block;
 }
 
+/* Logo ist ein breites Querformat (ca. 5:1) */
 .logo img {
-    width: clamp(96px, 30vw, 130px);
-    max-height: 44px;
+    width: clamp(120px, 37vw, 160px);
     height: auto;
     object-fit: contain;
 }
@@ -1111,8 +1111,7 @@ footer {
     }
 
     .logo img {
-        width: 145px;
-        max-height: 58px;
+        width: 210px;
     }
 
     .nav-links {
