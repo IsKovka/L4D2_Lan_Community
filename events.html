@@ -1,390 +1,309 @@
 <!DOCTYPE html>
 <html lang="de">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAN Events</title>
+
+    <title>Events – SafeRoom LAN</title>
 
     <link rel="stylesheet" href="eventfolder/eventübersicht.css">
+
+    <!-- Termine und Teams für "Als Nächstes" (gleiche Quelle wie die Startseite) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script defer src="eventfolder/events/0allgemein/teamdaten.js"></script>
+    <script defer src="eventfolder/events/7springfever2027/event_config.js"></script>
+    <script defer src="eventfolder/eventuebersicht.js"></script>
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
-<nav>
+    <!-- ===================================
+         NAVIGATION
+    ==================================== -->
 
-    <div class="nav-container">
+    <nav>
+        <div class="nav-container">
 
-        <div class="logo">
-            <img src="indexfolder/startseitenfotos/nav-logo.PNG" alt="L4D2 LAN">
+            <a class="logo" href="index.html">
+                <img src="indexfolder/startseitenfotos/nav-logo.PNG" alt="SafeRoom LAN">
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Startseite</a></li>
+                <li><a href="events.html" class="active">Events</a></li>
+                <li><a href="spieler.html">Spieler</a></li>
+            </ul>
+
         </div>
-        <ul class="nav-links">
-            <li><a href="index.html">Startseite</a></li>
-            <li><a href="events.html" class="active">Events</a></li>
-            <li><a href="spieler.html">Spieler</a></li>
-        </ul>
-    </div>
-</nav>
+    </nav>
 
-<!-- HERO -->
-<header class="events-hero">
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-        <h1>LAN-Events</h1>
-        <p>
-            Alle kommenden und vergangenen
-            L4D2 LANs im Überblick.
-        </p>
-    </div>
-</header>
 
-<!-- KOMMENDE EVENTS -->
-<section class="events-wrapper">
-    <div class="section-header">
-        <h2>Kommende LANs</h2>
-    </div>
+    <!-- ===================================
+         KOPFZEILE
+    ==================================== -->
 
-    <div class="events-grid">
+    <header class="events-band">
+        <div class="band-content">
+            <h1>Events</h1>
+            <p>Alle kommenden und vergangenen LANs</p>
+        </div>
+    </header>
 
-        <!-- EVENT 1 -->
-        <a href="eventfolder/events/7springfever2027/qualifikation/springfever2027_quali.html"
-           class="event-card">
 
-            <div class="event-image">
-                <img src="eventfolder/events/7springfever2027/7springfever2027_cover.png" alt="Springfever 2027">
+    <main class="events-page">
 
-                <div class="date-badge">
-                    <span>folgt...</span>
-                    <strong></strong>
-                    <small></small>
-                </div>
-            </div>
 
-            <div class="event-body">
-                <h3>Springfever 2027</h3>
+        <!-- ===================================
+             ALS NÄCHSTES
+             Event mit Quali: Stufen und Termine
+             kommen per eventuebersicht.js aus dem
+             Sheet (Tab "Startseite").
+        ==================================== -->
 
-                <p>
-                    Die erste Lan mit 3 Teams. Mittels Qualifikation wird entschieden, wer im Finale eine Chance auf den Pokal des Springfever 2026 hat.
-                </p>
+        <section class="events-section">
 
-                <div class="event-meta">
-                    <span></span>
-                    <span>Sharks vs. Wolves vs. Dagestani Bears</span>
+            <h2 class="section-title">Als Nächstes</h2>
+
+            <article class="next-card">
+
+                <div class="next-cover">
+
+                    <img
+                        src="eventfolder/events/7springfever2027/7springfever2027_cover.png"
+                        alt="Springfever 2027">
+
+                    <span class="next-status" id="nextStatus" hidden></span>
+
+                    <div class="next-cover-info">
+                        <h3>Springfever 2027</h3>
+                        <div class="next-teams" id="nextTeams"></div>
+                    </div>
+
                 </div>
 
-                <span class="btn">
-                    Zur Übersicht
-                </span>
-            </div>
-        </a>
+                <div class="next-body">
 
+                    <ol class="stages">
 
-        <!-- EVENT 2 -->
-        <a href="eventfolder/events/8summerjam2027/8summerjam2027.html"
-           class="event-card">
+                        <li class="stage is-active" id="stageQuali">
+                            <span class="stage-num">1</span>
+                            <span class="stage-name">Online-Quali</span>
+                            <span class="stage-info" id="stageQualiInfo">voraussichtlich ab 05.01.2027</span>
+                        </li>
 
-            <div class="event-image">
-                <img src="eventfolder/events/8summerjam2027/8Summerjam2027_cover.png" alt="Summerjam 2027">
+                        <li class="stage-progress" id="stageProgress" hidden>
+                            <span class="progress-bar"><span id="progressFill"></span></span>
+                            <span class="progress-text" id="progressText"></span>
+                        </li>
 
-                <div class="date-badge">
-                    <span>folgt...</span>
-                    <strong></strong>
-                    <small></small>
-                </div>
-            </div>
+                        <li class="stage" id="stageFinale">
+                            <span class="stage-num">2</span>
+                            <span class="stage-name">LAN-Finale</span>
+                            <span class="stage-info" id="stageFinaleInfo">Termin folgt</span>
+                        </li>
 
-            <div class="event-body">
-                <h3>Summerjam 2027</h3>
+                        <li class="stage-finalists" id="stageFinalists" hidden></li>
 
-                <p>Zufallteams?</p>
+                    </ol>
 
-                <div class="event-meta">
-                    <span></span>
-                    <span>folgt....</span>
-                </div>
+                    <div class="next-actions">
+                        <a
+                            href="eventfolder/events/7springfever2027/qualifikation/springfever2027_quali.html"
+                            class="primary-btn">
+                            Zur Quali
+                        </a>
+                        <a
+                            href="eventfolder/events/7springfever2027/7springfever2027.html"
+                            class="secondary-btn">
+                            Event-Seite
+                        </a>
+                    </div>
 
-                <span class="btn">
-                    Zur Übersicht
-                </span>
-            </div>
-        </a>
-
-
-        <!-- EVENT 3 -->
-        <a href="eventfolder/events/9wintermajor2027/9wintermajor2027.html"
-           class="event-card">
-
-            <div class="event-image">
-                <img src="eventfolder/events/9wintermajor2027/9wintermajor2027_cover.png" alt="Wintermajor 2027">
-
-                <div class="date-badge">
-                    <span>folgt...</span>
-                    <strong></strong>
-                    <small></small>
-                </div>
-            </div>
-
-            <div class="event-body">
-                <h3>Wintermajor 2027</h3>
-
-                <p></p>
-
-                <div class="event-meta">
-                    <span></span>
-                    <span>folgt...</span>
                 </div>
 
-                <span class="btn">
-                    Zur Übersicht
-                </span>
-            </div>
-        </a>
+            </article>
 
-    </div>
-</section>
-
-<!-- VERGANGENE EVENTS -->
-<section class="archive-wrapper">
-    <div class="section-header">
-        <h2>Vergangene LANs</h2>
-    </div>
-
-    <div class="archive-grid">
-
-        <!-- WINTERMAJOR 2026 -->
-        <a href="eventfolder/events/6wintermajor2026/6wintermajor2026.html"
-           class="archive-card">
-
-            <div class="event-image">
-                <img src="eventfolder/events/6wintermajor2026/Wintermajor2026_cover.png" alt="Wintermajor 2026">
-
-                <div class="date-badge">
-                    <span>OKT</span>
-                    <strong>24</strong>
-                    <small>2026</small>
-                </div>
-            </div>
-
-            <div class="event-body">
-                <h3>Wintermajor 2026</h3>
-
-                <p>
-                    Die Wolves wurden erneut herausgefordert. Im Winter zeigt sich der klare Sieger.
-                </p>
-
-                <div class="event-meta">
-                    <span>Wolves vs. Sharks</span>
-                </div>
-
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
+        </section>
 
 
-        <!-- SUMMERJAM 2026 -->
-        <a href="eventfolder/events/5summerjam2026/5summerjam2026.html"
-           class="archive-card">
+        <!-- ===================================
+             DEMNÄCHST
+             Titelbild per style="background-image" am ticket-body
+        ==================================== -->
 
-            <div class="event-image">
-                <img src="eventfolder/events/5summerjam2026/Summerjam2026_cover.png" alt="Summerjam 2026">
+        <section class="events-section">
 
-                <div class="date-badge">
-                    <span>JUN</span>
-                    <strong>13</strong>
-                    <small>2026</small>
-                </div>
+            <h2 class="section-title">Demnächst</h2>
+
+            <div class="ticket-list">
+
+                <!-- SUMMERJAM 2027 -->
+
+                <a class="ticket" href="eventfolder/events/8summerjam2027/8summerjam2027.html">
+                    <div class="ticket-date is-open">
+                        <span>Termin</span>
+                        <strong>--</strong>
+                        <small>2027</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/8summerjam2027/8Summerjam2027_cover.png')">
+                        <h3>Summerjam 2027</h3>
+                        <p>Teams folgen</p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
+
+
+                <!-- WINTERMAJOR 2027 -->
+
+                <a class="ticket" href="eventfolder/events/9wintermajor2027/9wintermajor2027.html">
+                    <div class="ticket-date is-open">
+                        <span>Termin</span>
+                        <strong>--</strong>
+                        <small>2027</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/9wintermajor2027/9wintermajor2027_cover.png')">
+                        <h3>Wintermajor 2027</h3>
+                        <p>Teams folgen</p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
+
             </div>
 
-            <div class="event-body">
-                <h3>Summerjam 2026</h3>
-
-                <p>
-                    New Gen vs Old Gen und eine große Herausforderung für die Chicks with dicks. Mal schauen, welcher Vogel besser schmeckt.
-                </p>
-
-                <div class="event-meta">
-                    <span>Eagles vs. Chicks with dicks</span>
-                </div>
-
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
+        </section>
 
 
-        <!-- SPRINGFEVER 2026 -->
-        <a href="eventfolder/events/4springfever2026/4springfever2026.html"
-           class="archive-card">
+        <!-- ===================================
+             ARCHIV
+        ==================================== -->
 
-            <div class="event-image">
-                <img src="eventfolder/events/4springfever2026/Springfever2026_cover.png" alt="Springfever 2026">
+        <section class="events-section">
 
-                <div class="date-badge">
-                    <span>MÄR</span>
-                    <strong>13</strong>
-                    <small>2026</small>
-                </div>
-            </div>
-
-            <div class="event-body">
-                <h3>Springfever 2026</h3>
-
-                <p>
-                    Kleine Änderungen der Teams versprechen große Änderungen der Ergebnisse. Die Wolves sind nicht mehr im gewohnten Rudel und die Sharks sind hungrig wie nie.
-                </p>
-
-                <div class="event-meta">
-                    <span>Wolves vs. Sharks</span>
-                </div>
-
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
+            <h2 class="section-title">Archiv</h2>
 
 
-        <!-- WINTERMAJOR 2025 -->
-        <a href="eventfolder/events/3wintermajor2025/3wintermajor2025.html"
-           class="archive-card">
+            <!-- 2026 -->
 
-            <div class="event-image">
-                <img src="eventfolder/events/3wintermajor2025/wintermajor2025_cover.png" alt="Wintermajor 2025">
+            <h3 class="year-title">2026</h3>
 
-                <div class="date-badge">
-                    <span>OKT</span>
-                    <strong>11</strong>
-                    <small>2025</small>
-                </div>
+            <div class="ticket-list">
+
+                <a class="ticket" href="eventfolder/events/6wintermajor2026/6wintermajor2026.html">
+                    <div class="ticket-date">
+                        <span>Okt</span>
+                        <strong>24</strong>
+                        <small>2026</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/6wintermajor2026/Wintermajor2026_cover.png')">
+                        <h3>Wintermajor 2026</h3>
+                        <p>Wolves vs. Sharks · Sieger <strong>Sharks</strong></p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
+
+                <a class="ticket" href="eventfolder/events/5summerjam2026/5summerjam2026.html">
+                    <div class="ticket-date">
+                        <span>Jun</span>
+                        <strong>13</strong>
+                        <small>2026</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/5summerjam2026/Summerjam2026_cover.png')">
+                        <h3>Summerjam 2026</h3>
+                        <p>Eagles vs. Chicks · Sieger <strong>Eagles</strong></p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
+
+                <a class="ticket" href="eventfolder/events/4springfever2026/4springfever2026.html">
+                    <div class="ticket-date">
+                        <span>Mär</span>
+                        <strong>13</strong>
+                        <small>2026</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/4springfever2026/Springfever2026_cover.png')">
+                        <h3>Springfever 2026</h3>
+                        <p>Wolves vs. Sharks</p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
+
             </div>
 
-            <div class="event-body">
-                <h3>Wintermajor 2025</h3>
 
-                <p>
-                    Die Sharks wollen sich rächen – diesmal mit Verstärkung.
-                </p>
+            <!-- 2025 -->
 
-                <div class="event-meta">
-                    <span>Wolves vs. Sharks</span>
-                </div>
+            <h3 class="year-title">2025</h3>
 
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
+            <div class="ticket-list">
+
+                <a class="ticket" href="eventfolder/events/3wintermajor2025/3wintermajor2025.html">
+                    <div class="ticket-date">
+                        <span>Okt</span>
+                        <strong>11</strong>
+                        <small>2025</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/3wintermajor2025/wintermajor2025_cover.png')">
+                        <h3>Wintermajor 2025</h3>
+                        <p>Wolves vs. Sharks</p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
+
+                <a class="ticket" href="eventfolder/events/2summerjam2025/2summerjam2025.html">
+                    <div class="ticket-date">
+                        <span>Jun</span>
+                        <strong>15</strong>
+                        <small>2025</small>
+                    </div>
+                    <div class="ticket-body" style="background-image: url('eventfolder/events/2summerjam2025/summerjam2025_cover.png')">
+                        <h3>Summerjam 2025</h3>
+                        <p>Wolves vs. Sharks · Sieger <strong>Wolves</strong></p>
+                    </div>
+                    <span class="ticket-arrow" aria-hidden="true">›</span>
+                </a>
 
 
-        <!-- SUMMERJAM 2025 -->
-        <a href="eventfolder/events/2summerjam2025/2summerjam2025.html"
-           class="archive-card">
+                <!-- SPRINGFEVER 2025: eine Karte, zwei Teile -->
 
-            <div class="event-image">
-                <img src="eventfolder/events/2summerjam2025/summerjam2025_cover.png" alt="Summerjam 2025">
+                <div class="ticket ticket-split">
 
-                <div class="date-badge">
-                    <span>JUN</span>
-                    <strong>15</strong>
-                    <small>2025</small>
-                </div>
-            </div>
+                    <div class="ticket-main">
+                        <div class="ticket-date">
+                            <span>Mär</span>
+                            <strong>15</strong>
+                            <small>2025</small>
+                        </div>
+                        <div class="ticket-body" style="background-image: url('eventfolder/events/1springfever2025/springfever2025_cover.png')">
+                            <h3>Springfever 2025</h3>
+                            <p>Sharks vs. Wolves · 2 Teile</p>
+                        </div>
+                    </div>
 
-            <div class="event-body">
-                <h3>Summerjam 2025</h3>
+                    <div class="ticket-parts">
+                        <a href="eventfolder/events/1springfever2025/1springfever2025_part1.html">Part 1 ›</a>
+                        <a href="eventfolder/events/1springfever2025/2springfever2025_part2.html">Part 2 ›</a>
+                    </div>
 
-                <p>
-                    Der glorreiche Sieg der Wolves. Was knapp begann, wurde von Kampagne zu Kampagne immer sicherer. Der erste Sieg der Wolves.
-                </p>
-
-                <div class="event-meta">
-                    <span>Wolves vs. Sharks</span>
                 </div>
 
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
-
-
-        <!-- SPRINGFEVER 2025 PART 2 -->
-        <a href="eventfolder/events/1springfever2025/2springfever2025_part2.html"
-           class="archive-card">
-
-            <div class="event-image">
-                <img src="eventfolder/events/1springfever2025/springfever2025_cover.png" alt="Springfever 2025 Part 2">
-
-                <div class="date-badge">
-                    <span>MÄR</span>
-                    <strong>15</strong>
-                    <small>2025</small>
-                </div>
             </div>
 
-            <div class="event-body">
-                <h3>Springfever 2025 Part 2</h3>
+        </section>
 
-                <p>
-                    Nach den neuen Teams wurde es deutlich knapper. Eine ausgewogene Schlacht zwischen den Sharks und den Wolves. Das Ergebnis blieb allerdings dasselbe.
-                </p>
-
-                <div class="event-meta">
-                    <span>Sharks vs. Wolves</span>
-                </div>
-
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
+    </main>
 
 
-        <!-- SPRINGFEVER 2025 PART 1 -->
-        <a href="eventfolder/events/1springfever2025/1springfever2025_part1.html"
-           class="archive-card">
+    <!-- ===================================
+         FOOTER
+    ==================================== -->
 
-            <div class="event-image">
-                <img src="eventfolder/events/1springfever2025/springfever2025_cover.png" alt="Springfever 2025 Part 1">
-
-                <div class="date-badge">
-                    <span>MÄR</span>
-                    <strong>15</strong>
-                    <small>2025</small>
-                </div>
-            </div>
-
-            <div class="event-body">
-                <h3>Springfever 2025 Part 1</h3>
-
-                <p>
-                    Nach eindeutiger Führung, musste die Lan unterbrochen werden. Die Sharks dominierten und es wurde ein Wechsel angefordert. Die Schlacht war demnach gewonnen, abder der Krieg ging noch weiter.
-                </p>
-
-                <div class="event-meta">
-                    <span>Sharks vs. Wolves</span>
-                </div>
-
-                <span class="btn secondary">
-                    Rückblick
-                </span>
-            </div>
-        </a>
-
-    </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-
-    <p>
-        © 2026 L4D2 LAN Community
-    </p>
-
-</footer>
+    <footer>
+        <div class="footer-container">
+            <p>© 2026 SafeRoom LAN</p>
+            <p><span class="footer-points">319.117</span> Punkte erspielt</p>
+        </div>
+    </footer>
 
 </body>
 </html>
