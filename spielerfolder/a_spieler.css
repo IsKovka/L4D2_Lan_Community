@@ -1,23 +1,34 @@
-/* ===================================
+/* =========================================================
+   SAFEROOM LAN – SPIELERSEITE
+   Rangliste mit aufklappbarem Profil.
+   Aufbau: zuerst Handy, ab 700px Tablet, ab 1000px Desktop.
+   Gleiche Grundbausteine wie Start- und Eventseite.
+========================================================= */
 
-   GLOBAL / DESIGN SYSTEM
-
-=================================== */
+/* =========================================================
+   1. GLOBAL
+========================================================= */
 
 :root {
     --color-bg: #080808;
-    --color-bg-soft: #101010;
-    --color-card: #151515;
-    --color-card-light: #1c1c1c;
+    --color-card: #131313;
+
     --color-orange: #ff5b00;
     --color-white: #f5f5f5;
     --color-text: #d0d0d0;
-    --color-muted: #888888;
-    --color-border: rgba(255, 255, 255, 0.09);
-    --color-blue: #0066b9;
-    --color-red: #8a0000;
-    --content-width: 1200px;
-    --section-spacing: 90px;
+    --color-muted: #999999;
+    --color-muted-dark: #8a8a8a;
+
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-border-strong: rgba(255, 255, 255, 0.18);
+
+    --content-width: 900px;
+    --page-padding: 16px;
+
+    /* Spaltenbreiten der Rangliste */
+    --col-rank: 26px;
+    --col-wins: 46px;
+    --col-rate: 64px;
 }
 
 * {
@@ -26,16 +37,10 @@
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 90px;
-}
-
 body {
     font-family: Arial, Helvetica, sans-serif;
     background: var(--color-bg);
     color: var(--color-white);
-    min-height: 100vh;
     overflow-x: hidden;
 }
 
@@ -45,954 +50,643 @@ a {
 }
 
 img {
-    display: block;
     max-width: 100%;
+    display: block;
 }
 
 button {
     font: inherit;
+    color: inherit;
 }
 
-/* ===================================
+[hidden] {
+    display: none !important;
+}
 
-   NAVIGATION
-   Identisch mit den anderen Seiten
-
-=================================== */
+/* =========================================================
+   2. NAVIGATION (wie Startseite, nicht sticky)
+========================================================= */
 
 nav {
     width: 100%;
-    height: 76px;
-    background: rgba(8, 8, 8, 0.96);
+    height: 60px;
+
+    background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
-    position: relative;
-    z-index: 100;
-    backdrop-filter: blur(12px);
 }
 
 .nav-container {
-    max-width: var(--content-width);
+    width: 100%;
+    max-width: 1200px;
     height: 100%;
+
     margin: 0 auto;
-    padding: 0 25px;
+    padding: 0 14px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
 }
 
+.logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: block;
+}
+
+/* Logo ist ein breites Querformat (ca. 5:1) */
 .logo img {
-    width: 145px;
+    width: clamp(120px, 37vw, 160px);
     height: auto;
+    object-fit: contain;
 }
 
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 35px;
+    gap: clamp(9px, 3vw, 14px);
+
+    flex: 0 0 auto;
     list-style: none;
 }
 
 .nav-links a {
-    color: #aaa;
-    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+
+    color: #aaaaaa;
+
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
+    white-space: nowrap;
+
     transition: color 0.2s ease;
 }
 
 .nav-links a:hover,
-
 .nav-links a.active {
     color: var(--color-orange);
 }
 
-/* ===================================
+/* =========================================================
+   3. KOPFZEILE
+========================================================= */
 
-   HERO
+.spieler-band {
+    padding: 28px var(--page-padding) 20px;
 
-=================================== */
-
-.spieler-hero {
-    position: relative;
-    min-height: 340px;
-    display: flex;
-    align-items: center;
-    background:
+    background-image:
         linear-gradient(
-            rgba(0, 0, 0, 0.55),
-            rgba(0, 0, 0, 0.8)
+            180deg,
+            rgba(0, 0, 0, 0.5),
+            rgba(8, 8, 8, 0.95)
         ),
         url("spieler-hero.png");
+
     background-size: cover;
-    background-position: center 20%;
-    background-repeat: no-repeat;
-    border-bottom: 1px solid var(--color-border);
+    background-position: center 30%;
 }
 
-.hero-overlay {
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(
-            90deg,
-            rgba(0, 0, 0, 0.85) 0%,
-            rgba(0, 0, 0, 0.35) 100%
-        );
-}
-
-.hero-content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
+.band-content {
     max-width: var(--content-width);
     margin: 0 auto;
-    padding: 0 25px;
 }
 
-.hero-content span {
-    color: var(--color-orange);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-}
-
-.hero-content h1 {
-    font-size: clamp(2.8rem, 6vw, 5rem);
-    margin-top: 8px;
-    margin-bottom: 15px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-.hero-content p {
-    font-size: 18px;
-    color: var(--color-text);
-    line-height: 1.6;
-}
-
-/* ===================================
-
-   SPIELER SECTION
-
-=================================== */
-
-.spieler-section {
-    max-width: var(--content-width);
-    margin: 0 auto;
-    padding: 70px 25px 90px;
-}
-
-.spieler-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.spieler-title {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.spieler-title h2 {
-    position: relative;
-    font-size: 28px;
-    font-weight: 700;
-    padding-left: 16px;
-}
-
-.spieler-title h2::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 4px;
-    bottom: 4px;
-    width: 4px;
-    background: var(--color-orange);
-    border-radius: 4px;
-}
-
-.spieler-title span {
-    color: var(--color-orange);
-    font-size: 12px;
-    font-weight: 700;
-    background: rgba(255, 91, 0, 0.08);
-    border: 1px solid rgba(255, 91, 0, 0.2);
-    border-radius: 5px;
-    padding: 6px 10px;
-}
-
-/* ===================================
-
-   SPIELER LAYOUT
-
-=================================== */
-
-.spieler-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
-    gap: 25px;
-    align-items: start;
-}
-
-.spieler-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    min-width: 0;
-}
-
-/* ===================================
-
-   SPIELER CARDS
-
-=================================== */
-
-.spieler-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    min-height: 85px;
-    padding: 12px;
-    background: linear-gradient(
-        180deg,
-        var(--color-card),
-        #101010
-    );
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    cursor: pointer;
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        background 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.spieler-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(255, 91, 0, 0.4);
-    background: var(--color-card-light);
-}
-
-.spieler-card.active {
-    border-color: var(--color-orange);
-    background: linear-gradient(
-        180deg,
-        #20150f,
-        #15100d
-    );
-    box-shadow: 0 0 20px rgba(255, 91, 0, 0.1);
-}
-
-.spieler-card img {
-    width: 52px;
-    height: 52px;
-    flex-shrink: 0;
-    margin: 0;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 91, 0, 0.65);
-}
-
-.player-card-info {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    min-width: 0;
-}
-
-.spieler-card h3 {
-    color: var(--color-white);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
-.mini-trophies {
-    margin-top: 6px;
-    font-size: 12px;
-}
-/* ===================================
-
-   PLAYER DETAIL CONTAINER
-
-=================================== */
-
-#playerDetail {
-    position: sticky;
-    top: 25px;
-    min-width: 0;
-}
-
-.player-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-    padding: 25px;
-    border-radius: 13px;
-    background: linear-gradient(
-        180deg,
-        var(--color-card),
-        #0d0d0d
-    );
-    border: 1px solid var(--color-border);
-}
-
-/* ===================================
-
-   PLAYER PROFILE
-
-=================================== */
-
-.player-left {
-    display: flex;
-    gap: 22px;
-    align-items: flex-start;
-    min-width: 0;
-}
-
-.player-left > img {
-    width: 115px;
-    height: 115px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 3px solid var(--color-orange);
-}
-
-.player-info {
-    min-width: 0;
-}
-
-.player-info h2 {
+.spieler-band h1 {
     font-size: 30px;
-    font-weight: 800;
-    margin-bottom: 5px;
-}
-
-.player-info span {
-    color: var(--color-orange);
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.player-info p {
-    margin-top: 15px;
-    color: var(--color-text);
-    font-size: 14px;
-    line-height: 1.65;
-    overflow-wrap: anywhere;
-}
-
-.player-header-box {
-    display: flex;
-    gap: 25px;
-    align-items: flex-start;
-}
-
-/* ===================================
-
-   PLAYER TROPHIES
-
-=================================== */
-
-.player-trophies {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 12px;
-}
-
-.trophy-icon {
-    width: 19px;
-    height: 19px;
-    object-fit: contain;
-    border: none !important;
-    border-radius: 0 !important;
-}
-
-/* ===================================
-
-   PLAYER FACTS
-
-=================================== */
-
-.player-facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    min-width: 0;
-}
-
-.fact-box {
-    min-width: 0;
-    padding: 15px;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--color-border);
-    border-radius: 9px;
-}
-
-.fact-box h4 {
-    color: var(--color-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    margin-bottom: 7px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
     text-transform: uppercase;
 }
 
-.fact-box p {
-    color: var(--color-white);
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+.spieler-band p {
+    margin-top: 6px;
+
+    color: #aaaaaa;
+
+    font-size: 13px;
+    line-height: 1.4;
 }
 
-.fact-box.full {
-    grid-column: span 2;
-}
+/* =========================================================
+   4. RANGLISTE – SPALTEN
+========================================================= */
 
-/* ===================================
-
-   WINS SLIDER
-
-=================================== */
-
-.wins-slider {
-    display: flex;
-    gap: 12px;
+.spieler-page {
     width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 10px;
-    margin-top: 12px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 91, 0, 0.4) #111;
+    max-width: var(--content-width);
+
+    margin: 0 auto;
+    padding: 16px var(--page-padding) 30px;
 }
 
-.win-card {
-    position: relative;
-    flex: 0 0 165px;
-    height: 105px;
-    overflow: hidden;
-    border-radius: 8px;
+.ranking-head {
+    display: flex;
+    align-items: center;
+
+    padding: 0 12px 8px;
+
+    color: #777777;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.col-rank {
+    flex: 0 0 var(--col-rank);
+}
+
+.col-player {
+    flex: 1;
+    min-width: 0;
+}
+
+.col-wins {
+    flex: 0 0 var(--col-wins);
+    text-align: center;
+}
+
+.col-rate {
+    flex: 0 0 var(--col-rate);
+    text-align: right;
+}
+
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* =========================================================
+   5. RANGLISTE – ZEILE
+========================================================= */
+
+.player-row {
+    background: var(--color-card);
     border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    overflow: hidden;
+
     transition: border-color 0.2s ease;
 }
 
-.win-card:hover {
-    border-color: var(--color-orange);
+.player-row:hover,
+.player-row.is-open {
+    border-color: rgba(255, 91, 0, 0.5);
 }
 
-.win-card img {
+.player-head {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
-}
 
-.win-card:hover img {
-    transform: scale(1.05);
-}
-
-.win-card span {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 25px 10px 9px;
-    color: var(--color-white);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.3;
-    background: linear-gradient(
-        transparent,
-        rgba(0, 0, 0, 0.95)
-    );
-}
-/* ===================================
-
-   SCROLLBAR WINS
-
-=================================== */
-
-.wins-slider::-webkit-scrollbar {
-    height: 7px;
-}
-
-.wins-slider::-webkit-scrollbar-track {
-    background: #111;
-    border-radius: 999px;
-}
-
-.wins-slider::-webkit-scrollbar-thumb {
-    background: rgba(255, 91, 0, 0.4);
-    border-radius: 999px;
-}
-
-.wins-slider::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 91, 0, 0.65);
-}
-
-/* ===================================
-
-   HALL OF FAME
-
-=================================== */
-
-.hall-of-fame {
-    max-width: var(--content-width);
-    margin: 0 auto;
-    padding: 0 25px 90px;
-}
-
-.section-title {
-    margin-bottom: 30px;
-}
-
-.section-title h2 {
-    position: relative;
-    display: inline-block;
-    font-size: 28px;
-    font-weight: 700;
-    padding-left: 16px;
-    margin-bottom: 10px;
-}
-
-.section-title h2::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 4px;
-    bottom: 4px;
-    width: 4px;
-    background: var(--color-orange);
-    border-radius: 4px;
-}
-
-.section-title p {
-    color: var(--color-muted);
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.hof-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-}
-
-/* ===================================
-
-   HALL OF FAME CARDS
-
-=================================== */
-
-.hof-card {
-    position: relative;
-    padding: 25px 18px;
-    text-align: center;
-    background: linear-gradient(
-        180deg,
-        var(--color-card),
-        #101010
-    );
-    border: 1px solid var(--color-border);
-    border-radius: 13px;
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.hof-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 91, 0, 0.4);
-}
-
-.hof-card.gold {
-    border-color: rgba(255, 180, 0, 0.4);
-}
-
-.rank {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--color-card-light);
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 700;
+
+    padding: 9px 12px;
+
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    text-align: left;
+}
+
+.player-head:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: -2px;
+    border-radius: 10px;
+}
+
+.player-head .col-rank {
+    color: #777777;
+
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.player-row.is-top .player-head .col-rank {
     color: var(--color-orange);
 }
 
-.hof-card.gold .rank {
-    color: #ffbd38;
-    border: 1px solid rgba(255, 189, 56, 0.35);
-}
-
-.hof-card > img {
-    width: 105px;
-    height: 105px;
-    margin: 0 auto 15px;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 91, 0, 0.65);
-}
-
-.hof-card h3 {
-    color: var(--color-white);
-    font-size: 16px;
-    font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.hof-trophies {
+.player-head .col-player {
     display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-avatar {
+    flex: 0 0 auto;
+
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+
+    background: #111;
+    object-fit: cover;
+}
+
+.player-row.is-top .player-avatar {
+    width: 40px;
+    height: 40px;
+
+    border-color: var(--color-orange);
+}
+
+.player-text {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.player-name,
+.player-role {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-name {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.player-role {
+    color: var(--color-muted-dark);
+
+    font-size: 11px;
+}
+
+/* Siege mit Pokal */
+.player-head .col-wins {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
+
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.player-head .col-wins img {
+    width: 16px;
+    height: 18px;
+
+    object-fit: contain;
+}
+
+.player-head .col-wins.is-zero {
+    color: #666666;
+}
+
+.player-head .col-wins.is-zero img {
+    opacity: 0.3;
+}
+
+/* Winrate mit Balken */
+.player-head .col-rate {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.player-head .col-rate.is-zero {
+    color: #666666;
+}
+
+.rate-bar {
+    width: 48px;
+    height: 4px;
+
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.1);
+
+    overflow: hidden;
+}
+
+.rate-bar span {
+    display: block;
+    height: 100%;
+
+    background: var(--color-orange);
+}
+
+/* =========================================================
+   6. AUFGEKLAPPTES PROFIL
+========================================================= */
+
+.player-profile {
+    padding: 4px 12px 14px;
+
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+
+    animation: profile-in 0.2s ease;
+}
+
+@keyframes profile-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.profile-stats {
+    display: flex;
+    gap: 16px;
+
+    padding: 10px 0 2px;
+
+    color: var(--color-muted);
+
+    font-size: 11px;
+}
+
+.profile-stats strong {
+    color: var(--color-white);
+    font-weight: 900;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+
     margin-top: 10px;
 }
 
-.hof-trophy-icon {
-    width: 23px;
-    height: 23px;
-    object-fit: contain;
-    border: none !important;
-    border-radius: 0 !important;
+.profile-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-/* ===================================
+.profile-quote {
+    color: var(--color-text);
 
-   FOOTER
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.5;
+}
 
-=================================== */
+.profile-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.fact,
+.profile-moment {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.fact-label {
+    color: var(--color-muted-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.fact-value {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.profile-moment .fact-value {
+    font-weight: 700;
+}
+
+.profile-empty {
+    color: var(--color-muted-dark);
+
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* Gewonnene LANs als kleine Tickets */
+.profile-wins {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.wins-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.win-ticket {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 5px 10px 5px 5px;
+
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.win-ticket img {
+    flex: 0 0 auto;
+
+    width: 52px;
+    height: 32px;
+
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.win-ticket:hover {
+    border-color: rgba(255, 91, 0, 0.5);
+    color: var(--color-orange);
+}
+
+/* =========================================================
+   7. FOOTER
+========================================================= */
 
 footer {
-    padding: 30px 20px;
-    text-align: center;
-    color: var(--color-muted);
     background: #050505;
     border-top: 1px solid var(--color-border);
-    font-size: 13px;
-}
-/* ===================================
-
-   RESPONSIVE 1100px
-
-=================================== */
-
-@media (max-width: 1100px) {
-    .spieler-layout {
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-        gap: 18px;
-    }
-
-    .spieler-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .spieler-card {
-        min-height: 75px;
-    }
-
-    .player-detail {
-        padding: 20px;
-    }
-
-    .hof-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
-/* ===================================
+.footer-container {
+    width: 100%;
+    max-width: 1200px;
 
-   RESPONSIVE 900px
+    margin: 0 auto;
+    padding: 22px var(--page-padding);
 
-=================================== */
-
-@media (max-width: 900px) {
-    .spieler-layout {
-        grid-template-columns: 1fr;
-        gap: 25px;
-    }
-
-    .spieler-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    #playerDetail {
-        position: static;
-        scroll-margin-top: 20px;
-    }
-
-    .player-detail {
-        padding: 25px;
-    }
-
-    .hof-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
 }
-/* ===================================
 
-   RESPONSIVE 650px
+.footer-container p {
+    color: var(--color-muted-dark);
 
-=================================== */
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
 
-@media (max-width: 650px) {
-    /* NAVIGATION */
+.footer-points {
+    color: var(--color-orange);
+    font-weight: 900;
+}
+
+/* =========================================================
+   8. RESPONSIVE – TABLET (AB 700px)
+========================================================= */
+
+@media (min-width: 700px) {
+
+    :root {
+        --page-padding: 25px;
+
+        --col-rank: 40px;
+        --col-wins: 80px;
+        --col-rate: 110px;
+    }
 
     nav {
-        height: auto;
-        min-height: 76px;
+        height: 76px;
     }
 
     .nav-container {
-        flex-direction: column;
-        justify-content: center;
-        gap: 12px;
-        padding: 12px 15px;
-    }
-
-    .nav-links {
-        gap: 20px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .nav-links a {
-        font-size: 12px;
+        padding: 0 25px;
     }
 
     .logo img {
-        width: 140px;
+        width: 210px;
     }
 
-    /* HERO */
-
-    .spieler-hero {
-        min-height: 280px;
-        background-position: center 20%;
+    .nav-links {
+        gap: 35px;
     }
 
-    .hero-content {
-        text-align: center;
-        padding: 0 15px;
+    .nav-links a {
+        font-size: 13px;
+        letter-spacing: 0.8px;
     }
 
-    .hero-content h1 {
-        font-size: 2.4rem;
+    .spieler-band {
+        padding: 50px var(--page-padding) 34px;
     }
 
-    .hero-content p {
+    .spieler-band h1 {
+        font-size: 42px;
+    }
+
+    .spieler-band p {
         font-size: 15px;
     }
 
-    /* SECTION */
-
-    .spieler-section {
-        padding: 55px 15px 65px;
+    .spieler-page {
+        padding-top: 28px;
+        padding-bottom: 60px;
     }
 
-    .spieler-header {
-        margin-bottom: 22px;
+    .ranking-head {
+        padding: 0 18px 10px;
+        font-size: 11px;
     }
 
-    .spieler-title h2 {
-        font-size: 23px;
+    .player-head {
+        padding: 12px 18px;
     }
 
-    /* PLAYER GRID */
-
-    .spieler-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
+    .player-avatar {
+        width: 42px;
+        height: 42px;
     }
 
-    .spieler-card {
-        min-height: 75px;
-        padding: 10px;
-        gap: 9px;
+    .player-row.is-top .player-avatar {
+        width: 50px;
+        height: 50px;
     }
 
-    .spieler-card img {
-        width: 43px;
-        height: 43px;
+    .player-name {
+        font-size: 16px;
     }
 
-    .spieler-card h3 {
+    .player-role {
         font-size: 12px;
     }
 
-    /* PLAYER DETAIL */
-
-    .player-detail {
-        padding: 20px;
-        gap: 20px;
+    .player-head .col-wins {
+        font-size: 15px;
     }
 
-    .player-left {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 15px;
+    .player-head .col-rate {
+        font-size: 14px;
     }
 
-    .player-left > img {
-        width: 105px;
-        height: 105px;
+    .rate-bar {
+        width: 80px;
     }
 
-    .player-info h2 {
-        font-size: 25px;
+    /* Profil: Infos links, gewonnene LANs rechts */
+    .player-profile {
+        padding: 6px 18px 20px;
     }
 
-    .player-info p {
-        font-size: 13px;
+    .profile-grid {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 24px;
+        margin-top: 14px;
     }
 
-    .player-trophies {
-        justify-content: center;
+    .profile-quote {
+        font-size: 14px;
     }
 
-    /* FACTS */
-
-    .player-facts {
-        grid-template-columns: 1fr;
-    }
-
-    .fact-box.full {
-        grid-column: auto;
-    }
-
-    /* WINS */
-
-    .win-card {
-        flex: 0 0 150px;
-    }
-
-    /* HALL OF FAME */
-
-    .hall-of-fame {
-        padding: 0 15px 65px;
-    }
-
-    .section-title h2 {
-        font-size: 23px;
-    }
-
-    .hof-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .hof-card {
-        padding: 20px 10px;
-    }
-
-    .hof-card > img {
-        width: 85px;
-        height: 85px;
-    }
-
-    .hof-card h3 {
+    .fact-value {
         font-size: 14px;
     }
 }
 
-/* ===================================
-
-   RESPONSIVE 480px
-
-=================================== */
-
-@media (max-width: 480px) {
-    .hero-content h1 {
-        font-size: 1.9rem;
-    }
-
-    .spieler-title {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .spieler-title h2 {
-        font-size: 21px;
-    }
-
-    .spieler-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .spieler-card {
-        min-height: 68px;
-        padding: 8px;
-        gap: 7px;
-    }
-
-    .spieler-card img {
-        width: 36px;
-        height: 36px;
-    }
-
-    .spieler-card h3 {
-        font-size: 11px;
-    }
-
-    .player-detail {
-        padding: 15px;
-    }
-
-    .player-info h2 {
-        font-size: 22px;
-    }
-
-    .fact-box {
-        padding: 12px;
-    }
-
-    .hof-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .hof-card > img {
-        width: 75px;
-        height: 75px;
-    }
-
-    .rank {
-        width: 28px;
-        height: 28px;
-        top: 10px;
-        left: 10px;
-        font-size: 11px;
-    }
-}
-
-/* ===================================
-
-   REDUCED MOTION
-
-=================================== */
+/* =========================================================
+   9. REDUCED MOTION
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
-        scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }

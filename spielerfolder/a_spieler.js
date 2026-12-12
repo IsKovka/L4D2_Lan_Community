@@ -367,7 +367,7 @@ const players = {
     serbia4life88: {
 
         name: "Serbia4Life88",
-        image: "spielerfolder/Serbia4life88.png",
+        image: "spielerfolder/serbia4life88.png",
         role: "Wiedergeburt",
         trophies: 1,
         eventsPlayed: 1,
@@ -440,250 +440,218 @@ const players = {
 
 };
 
-    const playerDetail =
-    document.getElementById(
-        "playerDetail"
-    );
 
-    const hofGrid =
-    document.getElementById(
-        "hofGrid"
-    );
+/* =========================================================
+   ANZEIGE – RANGLISTE MIT AUFKLAPPBAREM PROFIL
+   Oben stehen nur die Daten (players). Hier wird daraus
+   die Rangliste gebaut. Neue Spieler einfach oben in
+   "players" ergänzen, die Liste baut sich von selbst.
+========================================================= */
 
-    const spielerGrid =
-    document.querySelector(
-        ".spieler-grid"
-    );
+const TROPHY_ICON = "spielerfolder/trophy.png";
 
-    function renderHallOfFame() {
+const rankingList = document.getElementById("rankingList");
 
-    const ranking =
 
-        Object.values(players)
+/* ---------- Hilfsfunktionen ---------- */
 
-        .sort(
-            (a, b) =>
-            (b.trophies || 0) -
-            (a.trophies || 0)
-        )
-
-        .slice(0, 4);
-
-    hofGrid.innerHTML = "";
-
-    ranking.forEach(
-        (player, index) => {
-
-            hofGrid.innerHTML += `
-
-                <div class="hof-card ${index === 0 ? "gold" : ""}">
-
-                    <span class="rank">
-                        ${index + 1}
-                    </span>
-
-                    <img
-                        src="${player.image}"
-                        alt="${player.name}">
-
-                    <h3>
-                        ${player.name}
-                    </h3>
-
-                    <div class="hof-trophies">
-
-                        ${'<img src="spielerfolder/trophy.png" class="hof-trophy-icon">'.repeat(player.trophies || 0)}
-
-                    </div>
-
-                </div>
-
-            `;
-        }
-    );
+function esc(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
 }
 
-function renderPlayerDetail(playerId) {
+function clean(value) {
+    return String(value ?? "").trim();
+}
 
-    const player =
-        players[playerId];
+// Siege = Anzahl der Einträge in "wins" (Fallback: trophies)
+function winCount(player) {
+    return (player.wins || []).length || player.trophies || 0;
+}
 
-    if(!player){
-        return;
-    }
+function winRate(player) {
+    const played = player.eventsPlayed || 0;
+    if (!played) return null;
+    return Math.round((winCount(player) / played) * 100);
+}
 
-    const winsCount =
-    (player.wins || []).length;
+// Sortierung: Siege, dann Winrate, dann Name
+function sortedPlayers() {
+    return Object.entries(players)
+        .map(([id, player]) => ({ id, ...player }))
+        .sort((a, b) =>
+            winCount(b) - winCount(a) ||
+            (winRate(b) ?? -1) - (winRate(a) ?? -1) ||
+            a.name.localeCompare(b.name, "de")
+        );
+}
 
-    const winRate =
-    player.eventsPlayed > 0
-        ? (
-            winsCount /
-            player.eventsPlayed
-        ) * 100
-        : 0;
 
-    playerDetail.innerHTML = `
+/* ---------- Bausteine ---------- */
 
-        <div class="player-detail">
+function factsHTML(player) {
+    const facts = [
+        ["Lieblingskampagne", player.campaign],
+        ["Survivor", player.survivor],
+        ["Waffe", player.weapon],
+        ["Größter Feind", player.enemy]
+    ].filter(([, value]) => clean(value));
 
-            <div class="player-left">
+    if (!facts.length) return "";
 
-                <img
-                    src="${player.image}"
-                    alt="${player.name}">
-
-                <div class="player-info">
-
-                    <h2>${player.name}</h2>
-
-                    <span>
-                        ${player.role}
-                    </span>
-
-                    <div class="player-trophies">
-
-                    ${'<img src="spielerfolder/trophy.png" class="trophy-icon">'.repeat(player.trophies)}
-
-                    </div>
-
-                    <p>
-                        ${player.quote}
-                    </p>
-
+    return `
+        <div class="profile-facts">
+            ${facts.map(([label, value]) => `
+                <div class="fact">
+                    <span class="fact-label">${label}</span>
+                    <span class="fact-value">${esc(value)}</span>
                 </div>
-
-            </div>
-
-            <div class="player-facts">
-
-                <div class="fact-box">
-                    <h4>Lieblingskampagne</h4>
-                    <p>${player.campaign}</p>
-                </div>
-
-                <div class="fact-box">
-                    <h4>Lieblings-Survivor</h4>
-                    <p>${player.survivor}</p>
-                </div>
-
-                <div class="fact-box">
-                    <h4>Lieblingswaffe</h4>
-                    <p>${player.weapon}</p>
-                </div>
-
-                <div class="fact-box">
-                    <h4>Gefürchtetster Gegner</h4>
-                    <p>${player.enemy}</p>
-                </div>
-
-                <div class="fact-box">
-                    <h4>gespielte LANs</h4>
-                    <p>${player.eventsPlayed}</p>
-                </div>
-
-                <div class="fact-box">
-                    <h4>Winrate</h4>
-                    <p>${winRate.toFixed(0)}%</p>
-                </div>
-
-                <div class="fact-box full">
-                    <h4>Größter LAN-Moment</h4>
-                    <p>${player.moment}</p>
-                </div>
-                
-                <div class="fact-box full">
-                    <h4>Gewonnene LANs</h4>
-
-                    <div class="wins-slider">
-
-                        ${
-                            (player.wins || [])
-                            .map(win => `
-
-                                <a
-                                    href="${win.link}"
-                                    class="win-card">
-
-                                    <img
-                                        src="${win.image}"
-                                        alt="${win.name}">
-
-                                    <span>${win.name}</span>
-
-                                </a>
-
-                            `)
-                            .join("")
-                        }
-
-                    </div>
-
-                </div>
-
-            </div>
-
+            `).join("")}
         </div>
-
     `;
 }
 
-renderHallOfFame();
+function winsHTML(player) {
+    const wins = player.wins || [];
+    if (!wins.length) return "";
 
-document
-    .querySelectorAll(".spieler-card")
-    .forEach(card => {
-
-        card.addEventListener(
-            "click",
-            () => {
-
-                const alreadyActive =
-                    card.classList.contains(
-                        "active"
-                    );
-
-                document
-                    .querySelectorAll(
-                        ".spieler-card"
-                    )
-                    .forEach(c =>
-                        c.classList.remove(
-                            "active"
-                        )
-                    );
-
-                if(alreadyActive){
-
-                    playerDetail.innerHTML = "";
-
-                    return;
-                }
-
-                card.classList.add(
-                    "active"
-                );
-
-                if(window.innerWidth <= 900){
-
-    setTimeout(() => {
-
-        playerDetail.scrollIntoView({
-
-            behavior: "smooth",
-            block: "start"
-
-        });
-
-    }, 100);
-
+    return `
+        <div class="profile-wins">
+            <span class="fact-label">Gewonnene LANs</span>
+            <div class="wins-list">
+                ${wins.map(win => `
+                    <a class="win-ticket" href="${esc(win.link)}">
+                        <img src="${esc(win.image)}" alt="" loading="lazy">
+                        <span>${esc(win.name)}</span>
+                    </a>
+                `).join("")}
+            </div>
+        </div>
+    `;
 }
 
-                renderPlayerDetail(
-                    card.dataset.player
-                );
+function profileHTML(player) {
+    const quote = clean(player.quote);
+    const moment = clean(player.moment);
 
-            }
-        );
+    // Links: Zitat, Favoriten, Moment – rechts: gewonnene LANs
+    const main = [
+        quote && quote !== "..." ? `<p class="profile-quote">„${esc(quote)}“</p>` : "",
+        factsHTML(player),
+        moment ? `
+            <div class="profile-moment">
+                <span class="fact-label">Größter LAN-Moment</span>
+                <span class="fact-value">${esc(moment)}</span>
+            </div>
+        ` : ""
+    ].join("");
 
+    const side = winsHTML(player);
+
+    return `
+        <div class="profile-stats">
+            <span><strong>${player.eventsPlayed || 0}</strong> LANs gespielt</span>
+            <span><strong>${winCount(player)}</strong> gewonnen</span>
+        </div>
+        <div class="profile-grid">
+            <div class="profile-main">
+                ${main.trim() || `<p class="profile-empty">Noch keine Infos eingetragen.</p>`}
+            </div>
+            ${side ? `<div class="profile-side">${side}</div>` : ""}
+        </div>
+    `;
+}
+
+function rowHTML(player, index) {
+    const rank = index + 1;
+    const wins = winCount(player);
+    const rate = winRate(player);
+    const role = clean(player.role) || "–";
+
+    return `
+        <article class="player-row${rank <= 3 ? " is-top" : ""}" data-player="${esc(player.id)}">
+
+            <button
+                class="player-head"
+                type="button"
+                aria-expanded="false"
+                aria-controls="profile-${esc(player.id)}">
+
+                <span class="col-rank">${rank}</span>
+
+                <span class="col-player">
+                    <img class="player-avatar" src="${esc(player.image)}" alt="">
+                    <span class="player-text">
+                        <span class="player-name">${esc(player.name)}</span>
+                        <span class="player-role">${esc(role)}</span>
+                    </span>
+                </span>
+
+                <span class="col-wins${wins ? "" : " is-zero"}">
+                    <img src="${TROPHY_ICON}" alt="">
+                    ${wins}
+                </span>
+
+                <span class="col-rate${rate === null ? " is-zero" : ""}">
+                    <span>${rate === null ? "–" : rate + "%"}</span>
+                    <span class="rate-bar"><span style="width: ${rate || 0}%"></span></span>
+                </span>
+
+            </button>
+
+            <div class="player-profile" id="profile-${esc(player.id)}" hidden>
+                ${profileHTML(player)}
+            </div>
+
+        </article>
+    `;
+}
+
+
+/* ---------- Aufklappen ---------- */
+
+function toggleRow(row) {
+    const head = row.querySelector(".player-head");
+    const profile = row.querySelector(".player-profile");
+    const open = head.getAttribute("aria-expanded") === "true";
+
+    // Immer nur ein Profil offen
+    rankingList.querySelectorAll(".player-row.is-open").forEach(other => {
+        if (other === row) return;
+        other.classList.remove("is-open");
+        other.querySelector(".player-head").setAttribute("aria-expanded", "false");
+        other.querySelector(".player-profile").hidden = true;
     });
+
+    row.classList.toggle("is-open", !open);
+    head.setAttribute("aria-expanded", String(!open));
+    profile.hidden = open;
+
+    if (!open) {
+        history.replaceState(null, "", `#${row.dataset.player}`);
+        row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+}
+
+
+/* ---------- Start ---------- */
+
+function renderRanking() {
+    if (!rankingList) return;
+
+    rankingList.innerHTML = sortedPlayers().map(rowHTML).join("");
+
+    rankingList.querySelectorAll(".player-row").forEach(row => {
+        row.querySelector(".player-head").addEventListener("click", () => toggleRow(row));
+    });
+
+    // Direktlink, z. B. spieler.html#stun
+    const target = decodeURIComponent(location.hash.slice(1));
+    const row = target && rankingList.querySelector(`[data-player="${CSS.escape(target)}"]`);
+    if (row) toggleRow(row);
+}
+
+renderRanking();

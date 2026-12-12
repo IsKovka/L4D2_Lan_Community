@@ -152,30 +152,15 @@ function formatShortDate(date) {
     return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.`;
 }
 
-function formatFullDate(date) {
-    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
-}
-
-function formatTime(date) {
-    return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-// Restzeit ausgeschrieben, nur Tage und Stunden:
-// "25 Tage 2 Stunden", "1 Tag 1 Stunde", "5 Stunden", "unter 1 Stunde"
 function formatCountdown(ms) {
-    const totalHours = Math.floor(Math.max(0, ms) / 3600000);
+    const total = Math.max(0, Math.floor(ms / 1000));
 
-    const days = Math.floor(totalHours / 24);
-    const hours = totalHours % 24;
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
 
-    const dayText = days === 1 ? "1 Tag" : `${days} Tage`;
-    const hourText = hours === 1 ? "1 Stunde" : `${hours} Stunden`;
-
-    if (days > 0 && hours > 0) return `${dayText} ${hourText}`;
-    if (days > 0) return dayText;
-    if (hours > 0) return hourText;
-
-    return "unter 1 Stunde";
+    return `${days} T ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
 }
 
 function teamVars(team) {
@@ -223,26 +208,11 @@ function setStatus(text, options = {}) {
     }
 
     hero.status.hidden = false;
-    hero.status.classList.remove("is-date");
-    hero.statusText.classList.remove("is-date");
     hero.statusText.textContent = text;
+    hero.statusText.classList.toggle("is-countdown", Boolean(options.countdown));
 
     hero.badge.hidden = !options.badge;
     hero.badge.textContent = options.badge || "";
-}
-
-// Bestätigter Termin: Datum, darunter Startzeit, darunter Restzeit
-function setDateStatus(startDate) {
-    hero.status.hidden = false;
-    hero.status.classList.add("is-date");
-    hero.statusText.classList.add("is-date");
-    hero.badge.hidden = true;
-
-    hero.statusText.innerHTML = `
-        <span class="status-date">${formatFullDate(startDate)}</span>
-        <span class="status-time">Start ${formatTime(startDate)} Uhr</span>
-        <span class="status-countdown">noch ${formatCountdown(startDate.getTime() - Date.now())}</span>
-    `;
 }
 
 function setSubtitle(text, live = false) {
@@ -264,21 +234,26 @@ function setButtons(buttons) {
 }
 
 // Countdown bis "start". Danach wird "onStart" einmal aufgerufen.
-function startCountdown(startDate, onStart) {
+function startCountdown(startDate, badge, onStart) {
     clearInterval(countdownTimer);
 
     const tick = () => {
-        if (startDate.getTime() - Date.now() <= 0) {
+        const diff = startDate.getTime() - Date.now();
+
+        if (diff <= 0) {
             clearInterval(countdownTimer);
             onStart();
             return;
         }
 
-        setDateStatus(startDate);
+        setStatus(`Start in ${formatCountdown(diff)}`, {
+            countdown: true,
+            badge
+        });
     };
 
     tick();
-    countdownTimer = setInterval(tick, 30000);
+    countdownTimer = setInterval(tick, 1000);
 }
 
 
@@ -472,6 +447,7 @@ function showQualiAnnounced(data) {
     if (start && start > new Date()) {
         startCountdown(
             start,
+            `${formatShortDate(start)} · ${pad(start.getHours())}:${pad(start.getMinutes())}`,
             () => showQualiLive(data)
         );
         return;
@@ -557,6 +533,7 @@ function showFinale(data) {
         setSubtitle("NÄCHSTES EVENT");
         startCountdown(
             start,
+            `${formatShortDate(start)} · ${pad(start.getHours())}:${pad(start.getMinutes())}`,
             () => showFinale(data)
         );
         return;
