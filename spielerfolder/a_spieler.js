@@ -492,24 +492,72 @@ function sortedPlayers() {
 
 /* ---------- Bausteine ---------- */
 
+// Kleine Linien-Icons (Farbe kommt aus dem CSS)
+const ICONS = {
+    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    alert: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
+    quote: '<path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/>'
+};
+
+function icon(name) {
+    return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+function statsHTML(player) {
+    const rate = winRate(player);
+
+    return `
+        <div class="profile-stats">
+            <div class="stat"><strong>${player.eventsPlayed || 0}</strong><span>LANs</span></div>
+            <div class="stat"><strong>${winCount(player)}</strong><span>Siege</span></div>
+            <div class="stat is-rate"><strong>${rate === null ? "–" : rate + "%"}</strong><span>Winrate</span></div>
+        </div>
+    `;
+}
+
+// Favoriten: 2×2-Raster mit Trennlinien
 function factsHTML(player) {
     const facts = [
-        ["Lieblingskampagne", player.campaign],
-        ["Survivor", player.survivor],
-        ["Waffe", player.weapon],
-        ["Größter Feind", player.enemy]
-    ].filter(([, value]) => clean(value));
+        ["map", "Lieblingskampagne", player.campaign],
+        ["user", "Survivor", player.survivor],
+        ["target", "Waffe", player.weapon],
+        ["alert", "Größter Feind", player.enemy]
+    ].filter(([, , value]) => clean(value));
 
     if (!facts.length) return "";
 
     return `
-        <div class="profile-facts">
-            ${facts.map(([label, value]) => `
-                <div class="fact">
-                    <span class="fact-label">${label}</span>
-                    <span class="fact-value">${esc(value)}</span>
-                </div>
-            `).join("")}
+        <div class="profile-block">
+            <span class="block-title">Steckbrief</span>
+            <div class="profile-facts">
+                ${facts.map(([ico, label, value]) => `
+                    <div class="fact">
+                        ${icon(ico)}
+                        <div class="fact-text">
+                            <span class="fact-label">${label}</span>
+                            <span class="fact-value">${esc(value)}</span>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        </div>
+    `;
+}
+
+function momentHTML(player) {
+    const moment = clean(player.moment);
+    if (!moment) return "";
+
+    return `
+        <div class="profile-moment">
+            ${icon("star")}
+            <div class="fact-text">
+                <span class="fact-label">Größter LAN-Moment</span>
+                <span class="fact-value">${esc(moment)}</span>
+            </div>
         </div>
     `;
 }
@@ -519,13 +567,14 @@ function winsHTML(player) {
     if (!wins.length) return "";
 
     return `
-        <div class="profile-wins">
-            <span class="fact-label">Gewonnene LANs</span>
+        <div class="profile-block">
+            <span class="block-title">Gewonnene LANs · ${wins.length}</span>
             <div class="wins-list">
                 ${wins.map(win => `
-                    <a class="win-ticket" href="${esc(win.link)}">
+                    <a class="win-row" href="${esc(win.link)}">
                         <img src="${esc(win.image)}" alt="" loading="lazy">
                         <span>${esc(win.name)}</span>
+                        <span class="win-arrow" aria-hidden="true">›</span>
                     </a>
                 `).join("")}
             </div>
@@ -535,31 +584,20 @@ function winsHTML(player) {
 
 function profileHTML(player) {
     const quote = clean(player.quote);
-    const moment = clean(player.moment);
 
-    // Links: Zitat, Favoriten, Moment – rechts: gewonnene LANs
+    // Reihenfolge: Zitat, Zahlen, Steckbrief, Moment, gewonnene LANs
     const main = [
-        quote && quote !== "..." ? `<p class="profile-quote">„${esc(quote)}“</p>` : "",
+        quote && quote !== "..." ? `<div class="profile-quote">${icon("quote")}<p>${esc(quote)}</p></div>` : "",
+        statsHTML(player),
         factsHTML(player),
-        moment ? `
-            <div class="profile-moment">
-                <span class="fact-label">Größter LAN-Moment</span>
-                <span class="fact-value">${esc(moment)}</span>
-            </div>
-        ` : ""
+        momentHTML(player)
     ].join("");
 
     const side = winsHTML(player);
 
     return `
-        <div class="profile-stats">
-            <span><strong>${player.eventsPlayed || 0}</strong> LANs gespielt</span>
-            <span><strong>${winCount(player)}</strong> gewonnen</span>
-        </div>
         <div class="profile-grid">
-            <div class="profile-main">
-                ${main.trim() || `<p class="profile-empty">Noch keine Infos eingetragen.</p>`}
-            </div>
+            <div class="profile-main">${main}</div>
             ${side ? `<div class="profile-side">${side}</div>` : ""}
         </div>
     `;
