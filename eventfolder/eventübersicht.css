@@ -23,6 +23,7 @@
     --color-border-strong: rgba(255, 255, 255, 0.18);
 
     --content-width: 1100px;
+    --band-width: 1050px;
     --page-padding: 16px;
 }
 
@@ -124,25 +125,33 @@ nav {
 
 /* =========================================================
    3. KOPFZEILE
+   Gleich aufgebaut wie auf der Spieler- und Eventseite:
+   gleiche Höhe, Text unten links, Bild rechts.
 ========================================================= */
 
 .events-band {
-    padding: 30px var(--page-padding) 22px;
+    min-height: 190px;
+    padding: 0 var(--page-padding) 20px;
+
+    display: flex;
+    align-items: flex-end;
 
     background-image:
         linear-gradient(
             180deg,
-            rgba(0, 0, 0, 0.5),
-            rgba(8, 8, 8, 0.95)
+            rgba(8, 8, 8, 0.2) 0%,
+            rgba(8, 8, 8, 0.55) 55%,
+            rgba(8, 8, 8, 1) 100%
         ),
         url("eventsübersicht-bilder/event_hero.png");
 
     background-size: cover;
-    background-position: center 40%;
+    background-position: center 30%;
 }
 
 .band-content {
-    max-width: var(--content-width);
+    width: 100%;
+    max-width: var(--band-width);
     margin: 0 auto;
 }
 
@@ -159,6 +168,7 @@ nav {
     color: #aaaaaa;
 
     font-size: 13px;
+    line-height: 1.4;
 }
 
 /* =========================================================
@@ -811,7 +821,8 @@ footer {
     }
 
     .events-band {
-        padding: 50px var(--page-padding) 34px;
+        min-height: 240px;
+        padding-bottom: 30px;
     }
 
     .events-band h1 {
@@ -890,6 +901,38 @@ footer {
 ========================================================= */
 
 @media (min-width: 1000px) {
+
+    .events-band {
+        min-height: 300px;
+        padding-bottom: 40px;
+
+        background-image:
+            linear-gradient(
+                90deg,
+                rgba(8, 8, 8, 0.85) 0%,
+                rgba(8, 8, 8, 0.35) 30%,
+                rgba(8, 8, 8, 0) 50%,
+                rgba(8, 8, 8, 0.35) 85%,
+                rgba(8, 8, 8, 0.85) 100%
+            ),
+            linear-gradient(
+                180deg,
+                rgba(8, 8, 8, 0.15) 0%,
+                rgba(8, 8, 8, 0.15) 55%,
+                rgba(8, 8, 8, 1) 100%
+            ),
+            url("eventsübersicht-bilder/event_hero.png");
+
+        background-position: center 30%;
+    }
+
+    .events-band h1 {
+        font-size: 52px;
+    }
+
+    .events-band p {
+        font-size: 16px;
+    }
 
     .next-cover {
         min-height: 280px;

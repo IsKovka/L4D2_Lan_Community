@@ -23,6 +23,7 @@
     --color-border-strong: rgba(255, 255, 255, 0.18);
 
     --content-width: 900px;
+    --band-width: 1050px;
     --page-padding: 16px;
 
     /* Spaltenbreiten der Rangliste */
@@ -134,13 +135,13 @@ nav {
 
 /* =========================================================
    3. KOPFZEILE
+   Gleich aufgebaut wie auf der Spieler- und Eventseite:
+   gleiche Höhe, Text unten links, Bild rechts.
 ========================================================= */
 
-/* Handy: höher, damit das breite Bild (ca. 2:1) nicht
-   oben und unten abgeschnitten wird. Text unten im Bild. */
 .spieler-band {
     min-height: 190px;
-    padding: 0 var(--page-padding) 18px;
+    padding: 0 var(--page-padding) 20px;
 
     display: flex;
     align-items: flex-end;
@@ -148,22 +149,19 @@ nav {
     background-image:
         linear-gradient(
             180deg,
-            rgba(0, 0, 0, 0.1) 0%,
+            rgba(8, 8, 8, 0.2) 0%,
             rgba(8, 8, 8, 0.55) 55%,
-            rgba(8, 8, 8, 0.97) 100%
+            rgba(8, 8, 8, 1) 100%
         ),
         url("spieler-hero.png");
 
     background-size: cover;
-    background-position: center 20%;
+    background-position: center 30%;
 }
 
 .band-content {
     width: 100%;
-}
-
-.band-content {
-    max-width: var(--content-width);
+    max-width: var(--band-width);
     margin: 0 auto;
 }
 
@@ -645,8 +643,39 @@ nav {
 
 /* =========================================================
    7. FOOTER
-   Steht für alle Seiten in allgemein/layout.css.
 ========================================================= */
+
+footer {
+    background: #050505;
+    border-top: 1px solid var(--color-border);
+}
+
+.footer-container {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 22px var(--page-padding);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.footer-container p {
+    color: var(--color-muted-dark);
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.footer-points {
+    color: var(--color-orange);
+    font-weight: 900;
+}
 
 /* =========================================================
    8. RESPONSIVE – TABLET (AB 700px)
@@ -662,16 +691,30 @@ nav {
         --col-rate: 110px;
     }
 
+    nav {
+        height: 76px;
+    }
 
+    .nav-container {
+        padding: 0 25px;
+    }
 
+    .logo img {
+        width: 210px;
+    }
 
+    .nav-links {
+        gap: 35px;
+    }
 
+    .nav-links a {
+        font-size: 13px;
+        letter-spacing: 0.8px;
+    }
 
     .spieler-band {
-        min-height: 0;
-        padding: 50px var(--page-padding) 34px;
-
-        background-position: center 30%;
+        min-height: 240px;
+        padding-bottom: 30px;
     }
 
     .spieler-band h1 {
@@ -746,7 +789,48 @@ nav {
 }
 
 /* =========================================================
-   9. REDUCED MOTION
+   9. RESPONSIVE – DESKTOP (AB 1000px)
+   Seitliche Verläufe lassen das Bild in den Hintergrund
+   auslaufen, links etwas dunkler für den Text.
+========================================================= */
+
+@media (min-width: 1000px) {
+
+    .spieler-band {
+        min-height: 300px;
+        padding-bottom: 40px;
+
+        background-image:
+            linear-gradient(
+                90deg,
+                rgba(8, 8, 8, 0.85) 0%,
+                rgba(8, 8, 8, 0.35) 30%,
+                rgba(8, 8, 8, 0) 50%,
+                rgba(8, 8, 8, 0.35) 85%,
+                rgba(8, 8, 8, 0.85) 100%
+            ),
+            linear-gradient(
+                180deg,
+                rgba(8, 8, 8, 0.15) 0%,
+                rgba(8, 8, 8, 0.15) 55%,
+                rgba(8, 8, 8, 1) 100%
+            ),
+            url("spieler-hero.png");
+
+        background-position: center 30%;
+    }
+
+    .spieler-band h1 {
+        font-size: 52px;
+    }
+
+    .spieler-band p {
+        font-size: 16px;
+    }
+}
+
+/* =========================================================
+   10. REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
