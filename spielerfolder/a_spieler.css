@@ -64,9 +64,73 @@ button {
 }
 
 /* =========================================================
-   2. NAVIGATION
-   Steht für alle Seiten in allgemein/layout.css.
+   2. NAVIGATION (wie Startseite, nicht sticky)
 ========================================================= */
+
+nav {
+    width: 100%;
+    height: 60px;
+
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.nav-container {
+    width: 100%;
+    max-width: 1200px;
+    height: 100%;
+
+    margin: 0 auto;
+    padding: 0 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: block;
+}
+
+/* Logo ist ein breites Querformat (ca. 5:1) */
+.logo img {
+    width: clamp(120px, 37vw, 160px);
+    height: auto;
+    object-fit: contain;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(9px, 3vw, 14px);
+
+    flex: 0 0 auto;
+    list-style: none;
+}
+
+.nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+
+    color: #aaaaaa;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--color-orange);
+}
 
 /* =========================================================
    3. KOPFZEILE
