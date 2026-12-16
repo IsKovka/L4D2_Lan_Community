@@ -1,37 +1,37 @@
-
 /* =========================================================
-   SPRINGFEVER 2027 – ONLINE QUALIFICATION
+   SPRINGFEVER 2027 – ONLINE-QUALIFIKATION
+   Darstellung der Quali-Seite.
 
-   Datenquelle: Google Sheets (CSV)
+   Der Code kennt keine Teams und keine Farben. Teams, Spieler,
+   Farben und Logos kommen aus Google Sheets (siehe
+   ../event_config.js und ../../0allgemein/teamdaten.js).
 
-   Darstellung: Rangliste, Spielplan, Match-History
-
+   In einer Begegnung gibt es nur "Team 1" und "Team 2"
+   (Spalten Team_1 / Team_2 im Spielplan). Das bestimmt die
+   Reihenfolge, nicht die Farbe: Jedes Team bringt seine
+   eigene Farbe aus dem Teams-Tab mit.
 ========================================================= */
-
-/* =========================================================
-   1. GOOGLE SHEETS – DATENQUELLEN
-========================================================= */
-
-const CSV_URLS = {
-
-    spielplan:
-
-        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbGuQj2xs_VuNjc927UZJ3D1lm2Dzxnzu2zdwKEjlQK_q5QIFM1BoDxqlS0Y66aiw-yxLT1D6YE-60/pub?gid=0&single=true&output=csv",
-
-    ergebnisse:
-
-        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbGuQj2xs_VuNjc927UZJ3D1lm2Dzxnzu2zdwKEjlQK_q5QIFM1BoDxqlS0Y66aiw-yxLT1D6YE-60/pub?gid=887910007&single=true&output=csv",
-
-    teams:
-
-        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbGuQj2xs_VuNjc927UZJ3D1lm2Dzxnzu2zdwKEjlQK_q5QIFM1BoDxqlS0Y66aiw-yxLT1D6YE-60/pub?gid=276869345&single=true&output=csv"
-
-};
 
 
 /* =========================================================
-   2. ZENTRALE DATEN
+   1. EINSTELLUNGEN UND DATEN
 ========================================================= */
+
+const CAMPAIGNS_PER_MATCH = EVENT_CONFIG.kampagnenProBegegnung;
+
+const FINAL_PLACES = EVENT_CONFIG.finalplaetze;
+
+// Pfade relativ zu dieser Seite.
+TeamDaten.setup({
+    logoPfad: "../Teamlogos/",
+    spielerPfad: "../../../../spielerfolder/"
+});
+
+const {
+    clean,
+    escapeHTML,
+    formatPoints
+} = TeamDaten;
 
 let spielplan = [];
 
@@ -39,101 +39,88 @@ let ergebnisse = [];
 
 let teams = [];
 
-const TOTAL_CAMPAIGNS = 24;
-
-const TOTAL_MATCHES = 12;
-
-const CAMPAIGNS_PER_MATCH = 2;
-
-const MATCHES_PER_TEAM = 8;
+let finale = [];
 
 
 /* =========================================================
-   3. SPIELERBILDER
+   2. ZUGRIFF AUF DIE GEMEINSAMEN TEAMDATEN
 ========================================================= */
 
-const PLAYER_IMAGES = {
-
-    "stun": "Stun.png",
-
-    "schokk": "SchoKK.png",
-
-    "serbia4life88": "serbia4life88.png",
-
-    "salomon sunday": "Salomon.png",
-
-    "chester244": "Chester244.png",
-
-    "joker": "Alex.png",
-
-    "kovka": "Is_Kovka.png",
-
-    "cete": "Cete.png",
-
-    "kenji": "Kenji.png",
-
-    "twarisch52": "Twarisch52.png",
-
-    "jabawoozee": "Jabawoozee.png",
-
-    "psytech": "Psytech.png"
-
-};
-
-
-/* =========================================================
-   4. TEAMLOGOS
-========================================================= */
-
-const TEAM_LOGOS = {
-
-    "sharks": "../Teamlogos/logo_sharks.png",
-
-    "wolves": "../Teamlogos/logo_wolves.png",
-
-    "dagestani bears": "../Teamlogos/logo_bears.png",
-
-    "bears": "../Teamlogos/logo_bears.png"
-
-};
-
-
-function getTeamLogo(team) {
-
-    if (!team) return null;
-
-    const candidates = [
-
-        normalizeName(team.id),
-
-        normalizeName(team.name)
-
-    ];
-
-    for (const candidate of candidates) {
-
-        if (TEAM_LOGOS[candidate]) {
-
-            return TEAM_LOGOS[candidate];
-
-        }
-
-    }
-
-    return null;
-
+function qualiData() {
+    return { spielplan, ergebnisse, teams, finale };
 }
+
+function findTeam(identifier) {
+    return TeamDaten.findTeam(teams, identifier);
+}
+
+function groupAllResultsByMatch() {
+    return TeamDaten.groupResultsByMatch(ergebnisse);
+}
+
+function isCampaignComplete(rows) {
+    return TeamDaten.isCampaignComplete(rows);
+}
+
+function calculateCampaign(rows) {
+    return TeamDaten.calculateCampaign(rows);
+}
+
+function calculateRanking() {
+    return TeamDaten.calculateRanking(qualiData(), CAMPAIGNS_PER_MATCH);
+}
+
+function getCompletedCampaignsForMatch(matchID) {
+    const campaigns = groupAllResultsByMatch()[clean(matchID)] || {};
+
+    return Object.entries(campaigns)
+        .filter(([campaignID, rows]) => isCampaignComplete(rows))
+        .map(([campaignID, rows]) => ({ campaignID, rows }));
+}
+
+function getPlayerImage(team, playerName) {
+    return team?.playerImages?.[playerName] || null;
+}
+
+
+/* =========================================================
+   3. TEAMFARBEN
+   Die Farben werden als CSS-Variablen an die Elemente
+   gehängt. Das Stylesheet nutzt nur diese Variablen.
+========================================================= */
+
+// Einzelnes Team (Rangliste, Finale): --team-color, --team-text, ...
+function teamStyle(team) {
+    const vars = TeamDaten.cssVars(team, "--team");
+    return vars ? ` style="${vars}"` : "";
+}
+
+// Begegnung: --team-1-... und --team-2-... an der ganzen Karte.
+// Die Klassen .team-1 / .team-2 im CSS greifen darauf zu.
+function matchStyle(team1, team2) {
+    const vars = [
+        TeamDaten.cssVars(team1, "--team-1"),
+        TeamDaten.cssVars(team2, "--team-2")
+    ].filter(Boolean).join(";");
+
+    return vars ? ` style="${vars}"` : "";
+}
+
+
+/* =========================================================
+   4. TEAMLOGOS UND ANSTOSSZEITEN
+========================================================= */
 
 // Kleines Teamlogo für die geschlossenen Ticket-Karten.
 // Ohne Logo erscheint der Anfangsbuchstabe als Platzhalter.
-function renderTicketLogo(logoPath, teamName) {
+function renderTicketLogo(team, teamName) {
     const name = teamName || "Team";
 
-    if (logoPath) {
+    if (team?.logo) {
         return `
             <img
                 class="match-ticket-logo"
-                src="${escapeHTML(logoPath)}"
+                src="${escapeHTML(team.logo)}"
                 alt=""
                 loading="lazy"
                 onerror="this.style.visibility='hidden'"
@@ -147,6 +134,8 @@ function renderTicketLogo(logoPath, teamName) {
         </span>
     `;
 }
+
+
 
 // Anstoßzeit einer Begegnung.
 // Steht im Datum eine Uhrzeit (z. B. "09.01.2027 21:00"), gilt diese.
@@ -208,93 +197,6 @@ function renderTicketDate(value, time) {
             ${time ? `<em class="match-ticket-time">${escapeHTML(time)}</em>` : ""}
         </div>
     `;
-}
-
-
-/* =========================================================
-   5. HILFSFUNKTIONEN
-========================================================= */
-
-function clean(value) {
-
-    return String(value ?? "").trim();
-
-}
-
-
-function escapeHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-
-        "&": "&amp;",
-
-        "<": "&lt;",
-
-        ">": "&gt;",
-
-        '"': "&quot;",
-
-        "'": "&#039;"
-
-    })[char]);
-
-}
-
-
-function normalizeName(value) {
-
-    return clean(value).toLowerCase();
-
-}
-
-
-function parseNumber(value) {
-
-    if (!hasValue(value)) return 0;
-
-    const normalized = String(value)
-
-        .trim()
-
-        .replace(",", ".");
-
-    const number = Number(normalized);
-
-    return Number.isFinite(number) ? number : 0;
-
-}
-
-
-function hasValue(value) {
-
-    return (
-
-        value !== undefined &&
-
-        value !== null &&
-
-        String(value).trim() !== ""
-
-    );
-
-}
-
-
-function formatPoints(value) {
-
-    return Number(value || 0).toLocaleString("de-DE");
-
-}
-
-
-function getPlayerImage(playerName) {
-
-    const image = PLAYER_IMAGES[normalizeName(playerName)];
-
-    if (!image) return null;
-
-    return "../../../../spielerfolder/" + image;
-
 }
 
 
@@ -445,467 +347,6 @@ function getDateParts(value) {
 }
 
 
-/* =========================================================
-   7. CSV-DATEN LADEN
-========================================================= */
-
-function loadCSV(url, requiredColumns) {
-
-    return new Promise((resolve, reject) => {
-
-        if (!url) {
-
-            reject(new Error("CSV-Link fehlt."));
-
-            return;
-
-        }
-
-        Papa.parse(url, {
-
-            download: true,
-
-            header: true,
-
-            skipEmptyLines: true,
-
-            transformHeader: function(header) {
-
-                return header
-
-                    .replace(/^\uFEFF/, "")
-
-                    .trim();
-
-            },
-
-            complete: function(results) {
-
-                const availableColumns = results.meta.fields || [];
-
-                const missingColumns = requiredColumns.filter(
-
-                    column => !availableColumns.includes(column)
-
-                );
-
-                if (missingColumns.length > 0) {
-
-                    reject(new Error(
-
-                        "Fehlende Spalten: " +
-
-                        missingColumns.join(", ")
-
-                    ));
-
-                    return;
-
-                }
-
-                if (!results.data || results.data.length === 0) {
-
-                    reject(new Error(
-
-                        "Die CSV-Datei enthält keine Daten."
-
-                    ));
-
-                    return;
-
-                }
-
-                if (results.errors.length > 0) {
-
-                    console.warn(
-
-                        "CSV-Hinweise:",
-
-                        results.errors
-
-                    );
-
-                }
-
-                resolve(results.data);
-
-            },
-
-            error: function(error) {
-
-                reject(error);
-
-            }
-
-        });
-
-    });
-
-}
-
-
-/* =========================================================
-   8. TEAMS ZUSAMMENFASSEN
-========================================================= */
-
-function getUniqueTeams() {
-
-    const uniqueTeams = new Map();
-
-    teams.forEach(row => {
-
-        const id = clean(row.Team_ID);
-
-        const name = clean(row.Teamname);
-
-        if (!id || !name) return;
-
-        if (!uniqueTeams.has(id)) {
-
-            uniqueTeams.set(id, {
-
-                id: id,
-
-                name: name,
-
-                players: []
-
-            });
-
-        }
-
-        const player = clean(row.Spieler);
-
-        if (
-
-            player &&
-
-            !uniqueTeams.get(id).players.includes(player)
-
-        ) {
-
-            uniqueTeams.get(id).players.push(player);
-
-        }
-
-    });
-
-    return Array.from(uniqueTeams.values());
-
-}
-
-
-function findTeam(identifier) {
-
-    const value = normalizeName(identifier);
-
-    return getUniqueTeams().find(team =>
-
-        normalizeName(team.id) === value ||
-
-        normalizeName(team.name) === value
-
-    );
-
-}
-
-
-/* =========================================================
-   9. ERGEBNISSE GRUPPIEREN
-========================================================= */
-
-function groupAllResultsByMatch() {
-
-    const grouped = {};
-
-    ergebnisse.forEach(row => {
-
-        const matchID = clean(row.Match_ID);
-
-        const campaignID = clean(row.Kampagne_ID);
-
-        if (!matchID || !campaignID) return;
-
-        if (!grouped[matchID]) {
-
-            grouped[matchID] = {};
-
-        }
-
-        if (!grouped[matchID][campaignID]) {
-
-            grouped[matchID][campaignID] = [];
-
-        }
-
-        grouped[matchID][campaignID].push(row);
-
-    });
-
-    return grouped;
-
-}
-
-
-// Eine Kampagne gilt als abgeschlossen, wenn alle Kapitelzeilen
-// den Status "Fertig" haben und beide Punktestände eingetragen sind.
-
-function isCampaignComplete(rows) {
-
-    if (!rows || rows.length === 0) return false;
-
-    return rows.every(row =>
-
-        clean(row.Status).toLowerCase() === "fertig" &&
-
-        hasValue(row.Team_Blau_Punkte_kum) &&
-
-        hasValue(row.Team_Rot_Punkte_kum)
-
-    );
-
-}
-
-
-function getCompletedCampaignsForMatch(matchID) {
-
-    const grouped = groupAllResultsByMatch();
-
-    const campaigns = grouped[matchID] || {};
-
-    return Object.entries(campaigns)
-
-        .filter(([campaignID, rows]) =>
-
-            isCampaignComplete(rows)
-
-        )
-
-        .map(([campaignID, rows]) => ({
-
-            campaignID,
-
-            rows
-
-        }));
-
-}
-
-
-/* =========================================================
-   10. KAPITELPUNKTE UND KAMPAGNENERGEBNISSE
-========================================================= */
-
-function calculateCampaign(rows) {
-
-    let previousBlue = 0;
-
-    let previousRed = 0;
-
-    const chapters = [];
-
-    // Die Reihenfolge der Kapitel aus Google Sheets bleibt erhalten.
-
-    rows.forEach(row => {
-
-        const currentBlue = parseNumber(
-
-            row.Team_Blau_Punkte_kum
-
-        );
-
-        const currentRed = parseNumber(
-
-            row.Team_Rot_Punkte_kum
-
-        );
-
-        const blueChapterPoints = currentBlue - previousBlue;
-
-        const redChapterPoints = currentRed - previousRed;
-
-        chapters.push({
-
-            chapter: clean(row.Kapitel),
-
-            maxPoints: parseNumber(row.Max_Punkte),
-
-            blueCumulative: currentBlue,
-
-            redCumulative: currentRed,
-
-            bluePoints: blueChapterPoints,
-
-            redPoints: redChapterPoints
-
-        });
-
-        previousBlue = currentBlue;
-
-        previousRed = currentRed;
-
-    });
-
-    return {
-
-        campaignID: clean(rows[0].Kampagne_ID),
-
-        campaignName: clean(rows[0].Kampagne),
-
-        chapters: chapters,
-
-        blueTotal: previousBlue,
-
-        redTotal: previousRed
-
-    };
-
-}
-
-
-/* =========================================================
-   11. RANGLISTE BERECHNEN
-========================================================= */
-
-function calculateRanking() {
-
-    const ranking = getUniqueTeams().map(team => ({
-
-        ...team,
-
-        totalPoints: 0,
-
-        chapterWins: 0,
-
-        playedCampaigns: 0,
-
-        playedMatches: 0
-
-    }));
-
-    const grouped = groupAllResultsByMatch();
-
-    // Punkte und Kapitelgewinne aus abgeschlossenen Kampagnen übernehmen.
-
-    Object.entries(grouped).forEach(([matchID, campaigns]) => {
-
-        const match = spielplan.find(row =>
-
-            clean(row.Match_ID) === matchID
-
-        );
-
-        if (!match) return;
-
-        const blueTeam = findTeam(match.Team_Blau);
-
-        const redTeam = findTeam(match.Team_Rot);
-
-        if (!blueTeam || !redTeam) return;
-
-        const blue = ranking.find(team =>
-
-            team.id === blueTeam.id
-
-        );
-
-        const red = ranking.find(team =>
-
-            team.id === redTeam.id
-
-        );
-
-        if (!blue || !red) return;
-
-        Object.values(campaigns).forEach(rows => {
-
-            if (!isCampaignComplete(rows)) return;
-
-            const campaign = calculateCampaign(rows);
-
-            blue.totalPoints += campaign.blueTotal;
-
-            red.totalPoints += campaign.redTotal;
-
-            blue.playedCampaigns++;
-
-            red.playedCampaigns++;
-
-            campaign.chapters.forEach(chapter => {
-
-                if (chapter.bluePoints > chapter.redPoints) {
-
-                    blue.chapterWins++;
-
-                } else if (chapter.redPoints > chapter.bluePoints) {
-
-                    red.chapterWins++;
-
-                }
-
-            });
-
-        });
-
-    });
-
-    // Abgeschlossene Begegnungen pro Team zählen.
-
-    spielplan.forEach(match => {
-
-        const matchID = clean(match.Match_ID);
-
-        const completedCampaigns =
-
-            getCompletedCampaignsForMatch(matchID);
-
-        if (completedCampaigns.length < CAMPAIGNS_PER_MATCH) {
-
-            return;
-
-        }
-
-        const blueTeam = findTeam(match.Team_Blau);
-
-        const redTeam = findTeam(match.Team_Rot);
-
-        if (!blueTeam || !redTeam) return;
-
-        const blue = ranking.find(team =>
-
-            team.id === blueTeam.id
-
-        );
-
-        const red = ranking.find(team =>
-
-            team.id === redTeam.id
-
-        );
-
-        if (blue) blue.playedMatches++;
-
-        if (red) red.playedMatches++;
-
-    });
-
-    // Ranglistensortierung:
-    // 1. Gesamtpunkte
-    // 2. Gewonnene Kapitel
-
-    ranking.sort((a, b) =>
-
-        b.totalPoints - a.totalPoints ||
-
-        b.chapterWins - a.chapterWins
-
-    );
-
-    return ranking;
-
-}
-
-
 
 /* =========================================================
    12. RANGLISTE ANZEIGEN
@@ -940,15 +381,24 @@ function renderRanking() {
     }
 
 
+    // Finalisten (inkl. Überschreibung aus dem Tab "Finale")
+    // bekommen die Qualifiziert-Markierung.
+    const finalistIDs = TeamDaten
+        .determineFinalists(qualiData(), CAMPAIGNS_PER_MATCH, FINAL_PLACES)
+        .filter(Boolean)
+        .map(team => team.id);
+
     container.innerHTML = ranking.map((team, index) => {
 
         const position = index + 1;
 
-        const qualified = position <= 2;
+        const qualified = finalistIDs.length > 0
+            ? finalistIDs.includes(team.id)
+            : position <= FINAL_PLACES;
 
         const status = qualified ? "qualified" : "eliminated";
 
-        const logoPath = getTeamLogo(team);
+        const logoPath = team.logo;
 
         const logoHTML = logoPath
 
@@ -971,7 +421,7 @@ function renderRanking() {
 
         const playerHTML = team.players.map(playerName => {
 
-            const imagePath = getPlayerImage(playerName);
+            const imagePath = getPlayerImage(team, playerName);
 
             const avatar = imagePath
 
@@ -1020,7 +470,7 @@ function renderRanking() {
 
             <article
 
-                class="ranking-row ${status}"
+                class="ranking-row ${status}"${teamStyle(team)}
 
                 data-team-id="${escapeHTML(team.id)}"
 
@@ -1060,7 +510,7 @@ function renderRanking() {
 
                     <strong>
 
-                        ${team.playedMatches} / ${MATCHES_PER_TEAM}
+                        ${team.playedMatches} / ${team.scheduledMatches}
 
                     </strong>
 
@@ -1233,17 +683,17 @@ function getMatchData(match) {
 
     const completedCount = completedCampaigns.length;
 
-    let blueTotal = 0;
+    let team1Total = 0;
 
-    let redTotal = 0;
+    let team2Total = 0;
 
     completedCampaigns.forEach(item => {
 
         const campaign = calculateCampaign(item.rows);
 
-        blueTotal += campaign.blueTotal;
+        team1Total += campaign.team1Total;
 
-        redTotal += campaign.redTotal;
+        team2Total += campaign.team2Total;
 
     });
 
@@ -1281,9 +731,9 @@ function getMatchData(match) {
 
         completedCount,
 
-        blueTotal,
+        team1Total,
 
-        redTotal,
+        team2Total,
 
         campaignNames,
 
@@ -1378,7 +828,7 @@ function renderDuelPlayers(team) {
     }
 
     return team.players.map(playerName => {
-        const imagePath = getPlayerImage(playerName);
+        const imagePath = getPlayerImage(team, playerName);
 
         const avatar = imagePath
             ? `
@@ -1408,15 +858,15 @@ function renderDuelPlayers(team) {
 // Duell-Panel: beide Aufstellungen symmetrisch um das VS.
 // Die Avatare stehen bei beiden Teams direkt am VS,
 // die Namen laufen nach außen.
-function renderMatchDuel(blueTeam, redTeam) {
+function renderMatchDuel(team1, team2) {
     return `
         <div class="match-duel">
-            <div class="match-duel-team blue">
-                ${renderDuelPlayers(blueTeam)}
+            <div class="match-duel-team team-1">
+                ${renderDuelPlayers(team1)}
             </div>
             <span class="match-duel-vs">VS</span>
-            <div class="match-duel-team red">
-                ${renderDuelPlayers(redTeam)}
+            <div class="match-duel-team team-2">
+                ${renderDuelPlayers(team2)}
             </div>
         </div>
     `;
@@ -1613,23 +1063,21 @@ function renderSchedule() {
 
     container.innerHTML = upcomingMatches.map((match, index) => {
 
-        const blueTeam = findTeam(match.Team_Blau);
+        const team1 = findTeam(match.Team_1);
 
-        const redTeam = findTeam(match.Team_Rot);
+        const team2 = findTeam(match.Team_2);
 
-        const blueName = blueTeam?.name || match.Team_Blau;
+        const team1Name = team1?.name || match.Team_1;
 
-        const redName = redTeam?.name || match.Team_Rot;
+        const team2Name = team2?.name || match.Team_2;
 
-        const blueLogoPath = getTeamLogo(blueTeam);
 
-        const redLogoPath = getTeamLogo(redTeam);
 
 
         // Kleine Logos für die geschlossene Ticket-Karte.
-        const blueLogoHTML = renderTicketLogo(blueLogoPath, blueName);
+        const team1LogoHTML = renderTicketLogo(team1, team1Name);
 
-        const redLogoHTML = renderTicketLogo(redLogoPath, redName);
+        const team2LogoHTML = renderTicketLogo(team2, team2Name);
 
 
         // Kampagnen laden.
@@ -1673,7 +1121,7 @@ function renderSchedule() {
 
             <details
 
-                class="schedule-match-card"
+                class="schedule-match-card"${matchStyle(team1, team2)}
 
                 data-match-id="${escapeHTML(match.Match_ID)}"
 
@@ -1691,14 +1139,14 @@ function renderSchedule() {
 
                                 <div class="match-ticket-teams">
 
-                                    <div class="match-ticket-team blue">
-                                        ${blueLogoHTML}
-                                        <strong class="match-ticket-name">${escapeHTML(blueName)}</strong>
+                                    <div class="match-ticket-team team-1">
+                                        ${team1LogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(team1Name)}</strong>
                                     </div>
 
-                                    <div class="match-ticket-team red">
-                                        ${redLogoHTML}
-                                        <strong class="match-ticket-name">${escapeHTML(redName)}</strong>
+                                    <div class="match-ticket-team team-2">
+                                        ${team2LogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(team2Name)}</strong>
                                     </div>
 
                                 </div>
@@ -1727,7 +1175,7 @@ function renderSchedule() {
 
                 <div class="schedule-match-expanded">
 
-                    ${renderMatchDuel(blueTeam, redTeam)}
+                    ${renderMatchDuel(team1, team2)}
 
                     <div class="match-campaign-section">
                         <span class="match-section-label">KAMPAGNEN</span>
@@ -1846,8 +1294,8 @@ function renderHistoryCampaignPreview(campaign, index) {
 
 function renderHistoryCampaignCard(
     campaign,
-    blueName,
-    redName,
+    team1Name,
+    team2Name,
     index
 ) {
 
@@ -1856,12 +1304,12 @@ function renderHistoryCampaignCard(
         0
     );
 
-    const blueProgress = maxTotal > 0
-        ? Math.min(100, campaign.blueTotal / maxTotal * 100)
+    const team1Progress = maxTotal > 0
+        ? Math.min(100, campaign.team1Total / maxTotal * 100)
         : 0;
 
-    const redProgress = maxTotal > 0
-        ? Math.min(100, campaign.redTotal / maxTotal * 100)
+    const team2Progress = maxTotal > 0
+        ? Math.min(100, campaign.team2Total / maxTotal * 100)
         : 0;
 
     // Gewinnerzahl hervorheben, Verliererzahl gedämpft.
@@ -1894,19 +1342,19 @@ function renderHistoryCampaignCard(
                     <small>max. ${formatPoints(chapter.maxPoints)}</small>
                 </div>
             </div>
-            <span class="${pointClass(chapter.bluePoints, chapter.redPoints, "blue")}">
-                ${formatPoints(chapter.bluePoints)}
+            <span class="${pointClass(chapter.team1Points, chapter.team2Points, "team-1")}">
+                ${formatPoints(chapter.team1Points)}
             </span>
-            <span class="${pointClass(chapter.redPoints, chapter.bluePoints, "red")}">
-                ${formatPoints(chapter.redPoints)}
+            <span class="${pointClass(chapter.team2Points, chapter.team1Points, "team-2")}">
+                ${formatPoints(chapter.team2Points)}
             </span>
         </div>
         `;
     }).join("");
 
-    const blueWins = campaign.blueTotal > campaign.redTotal;
+    const team1Wins = campaign.team1Total > campaign.team2Total;
 
-    const redWins = campaign.redTotal > campaign.blueTotal;
+    const team2Wins = campaign.team2Total > campaign.team1Total;
 
     return `
         <article class="match-campaign">
@@ -1921,16 +1369,16 @@ function renderHistoryCampaignCard(
             <!-- KAMPAGNENSUMMEN -->
             <div class="match-campaign-scores">
 
-                <div class="match-campaign-score blue${blueWins ? " is-winner" : ""}">
-                    <span class="match-campaign-team">${renderTeamLabel(blueName)}</span>
-                    <strong>${formatPoints(campaign.blueTotal)}</strong>
-                    <span class="match-campaign-bar"><span style="width:${blueProgress}%"></span></span>
+                <div class="match-campaign-score team-1${team1Wins ? " is-winner" : ""}">
+                    <span class="match-campaign-team">${renderTeamLabel(team1Name)}</span>
+                    <strong>${formatPoints(campaign.team1Total)}</strong>
+                    <span class="match-campaign-bar"><span style="width:${team1Progress}%"></span></span>
                 </div>
 
-                <div class="match-campaign-score red${redWins ? " is-winner" : ""}">
-                    <span class="match-campaign-team">${renderTeamLabel(redName)}</span>
-                    <strong>${formatPoints(campaign.redTotal)}</strong>
-                    <span class="match-campaign-bar"><span style="width:${redProgress}%"></span></span>
+                <div class="match-campaign-score team-2${team2Wins ? " is-winner" : ""}">
+                    <span class="match-campaign-team">${renderTeamLabel(team2Name)}</span>
+                    <strong>${formatPoints(campaign.team2Total)}</strong>
+                    <span class="match-campaign-bar"><span style="width:${team2Progress}%"></span></span>
                 </div>
 
             </div>
@@ -1945,8 +1393,8 @@ function renderHistoryCampaignCard(
                             <span>KAPITEL</span>
                         </div>
                     </div>
-                    <span class="blue">${renderTeamLabel(blueName)}</span>
-                    <span class="red">${renderTeamLabel(redName)}</span>
+                    <span class="team-1">${renderTeamLabel(team1Name)}</span>
+                    <span class="team-2">${renderTeamLabel(team2Name)}</span>
                 </div>
 
                 ${chapterRows}
@@ -1959,11 +1407,11 @@ function renderHistoryCampaignCard(
                             <small>max. ${formatPoints(maxTotal)}</small>
                         </div>
                     </div>
-                    <span class="${pointClass(campaign.blueTotal, campaign.redTotal, "blue")}">
-                        ${formatPoints(campaign.blueTotal)}
+                    <span class="${pointClass(campaign.team1Total, campaign.team2Total, "team-1")}">
+                        ${formatPoints(campaign.team1Total)}
                     </span>
-                    <span class="${pointClass(campaign.redTotal, campaign.blueTotal, "red")}">
-                        ${formatPoints(campaign.redTotal)}
+                    <span class="${pointClass(campaign.team2Total, campaign.team1Total, "team-2")}">
+                        ${formatPoints(campaign.team2Total)}
                     </span>
                 </div>
 
@@ -2058,25 +1506,23 @@ function renderMatchHistory() {
 
         // Teams und Namen.
 
-        const blueTeam = findTeam(match.Team_Blau);
+        const team1 = findTeam(match.Team_1);
 
-        const redTeam = findTeam(match.Team_Rot);
+        const team2 = findTeam(match.Team_2);
 
-        const blueName = blueTeam?.name || match.Team_Blau;
+        const team1Name = team1?.name || match.Team_1;
 
-        const redName = redTeam?.name || match.Team_Rot;
+        const team2Name = team2?.name || match.Team_2;
 
 
         // Teamlogos für die geschlossene Ansicht.
 
-        const blueLogoPath = getTeamLogo(blueTeam);
-
-        const redLogoPath = getTeamLogo(redTeam);
 
 
-        const blueLogoHTML = renderTicketLogo(blueLogoPath, blueName);
 
-        const redLogoHTML = renderTicketLogo(redLogoPath, redName);
+        const team1LogoHTML = renderTicketLogo(team1, team1Name);
+
+        const team2LogoHTML = renderTicketLogo(team2, team2Name);
 
 
         // Match-Gesamtsummen aus allen abgeschlossenen Kampagnen.
@@ -2086,7 +1532,7 @@ function renderMatchHistory() {
 
         // Vollständige Teamkarten für die geöffnete Ansicht.
 
-        const playersHTML = renderMatchDuel(blueTeam, redTeam);
+        const playersHTML = renderMatchDuel(team1, team2);
 
 
         // Abgeschlossene Kampagnen aufbereiten.
@@ -2143,9 +1589,9 @@ function renderMatchHistory() {
 
                     campaign,
 
-                    blueName,
+                    team1Name,
 
-                    redName,
+                    team2Name,
 
                     campaignIndex
 
@@ -2155,16 +1601,16 @@ function renderMatchHistory() {
 
 
         // Das Team mit mehr Punkten bekommt die leuchtende Punktzahl.
-        const blueWins = matchData.blueTotal > matchData.redTotal;
+        const team1Wins = matchData.team1Total > matchData.team2Total;
 
-        const redWins = matchData.redTotal > matchData.blueTotal;
+        const team2Wins = matchData.team2Total > matchData.team1Total;
 
 
         // Geschlossene und geöffnete Ansicht.
 
         return `
             <details
-                class="history-match-card"
+                class="history-match-card"${matchStyle(team1, team2)}
                 data-match-id="${escapeHTML(matchID)}"
             >
 
@@ -2182,16 +1628,16 @@ function renderMatchHistory() {
 
                                 <div class="match-ticket-teams">
 
-                                    <div class="match-ticket-team blue${blueWins ? " is-winner" : ""}">
-                                        ${blueLogoHTML}
-                                        <strong class="match-ticket-name">${escapeHTML(blueName)}</strong>
-                                        <span class="match-ticket-score">${formatPoints(matchData.blueTotal)}</span>
+                                    <div class="match-ticket-team team-1${team1Wins ? " is-winner" : ""}">
+                                        ${team1LogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(team1Name)}</strong>
+                                        <span class="match-ticket-score">${formatPoints(matchData.team1Total)}</span>
                                     </div>
 
-                                    <div class="match-ticket-team red${redWins ? " is-winner" : ""}">
-                                        ${redLogoHTML}
-                                        <strong class="match-ticket-name">${escapeHTML(redName)}</strong>
-                                        <span class="match-ticket-score">${formatPoints(matchData.redTotal)}</span>
+                                    <div class="match-ticket-team team-2${team2Wins ? " is-winner" : ""}">
+                                        ${team2LogoHTML}
+                                        <strong class="match-ticket-name">${escapeHTML(team2Name)}</strong>
+                                        <span class="match-ticket-score">${formatPoints(matchData.team2Total)}</span>
                                     </div>
 
                                 </div>
@@ -2301,7 +1747,7 @@ function renderSeasonProgress() {
 
         countElement.textContent =
 
-            `${completedMatches} / ${TOTAL_MATCHES} BEGEGNUNGEN`;
+            `${completedMatches} / ${spielplan.length} BEGEGNUNGEN`;
 
     }
 
@@ -2311,7 +1757,7 @@ function renderSeasonProgress() {
 
             100,
 
-            (completedMatches / TOTAL_MATCHES) * 100
+            (completedMatches / Math.max(1, spielplan.length)) * 100
 
         );
 
@@ -2326,41 +1772,67 @@ function renderSeasonProgress() {
    20. AKTUELLE FINALISTEN
 ========================================================= */
 
+// Finalplätze im Abschnitt "LAN-Finale": Logo, Platz und Name
+// in der jeweiligen Teamfarbe. Platz 1 steht links.
 function renderFinalists() {
 
-    const finalistElements = document.querySelectorAll(
+    const slots = document.querySelectorAll(".final-qualification-team");
 
-        ".final-qualification-team strong"
+    if (slots.length === 0) return;
 
+    const finalists = TeamDaten.determineFinalists(
+        qualiData(),
+        CAMPAIGNS_PER_MATCH,
+        FINAL_PLACES
     );
 
-    if (finalistElements.length < 2) return;
+    slots.forEach((slot, index) => {
 
-    const ranking = calculateRanking();
+        const team = finalists[index] || null;
 
-    const hasResults = ranking.some(team =>
+        TeamDaten.applyVars(slot, team, "--team");
 
-        team.playedCampaigns > 0
+        slot.classList.toggle("is-open", !team);
 
-    );
+        const logoHTML = team?.logo
+            ? `
+                <img
+                    class="final-qualification-logo"
+                    src="${escapeHTML(team.logo)}"
+                    alt=""
+                    onerror="this.remove()"
+                >
+            `
+            : "";
 
-    if (!hasResults) {
+        slot.innerHTML = `
+            ${logoHTML}
+            <span>PLATZ ${index + 1}</span>
+            <strong>${escapeHTML(team ? team.name : "NOCH OFFEN")}</strong>
+        `;
 
-        finalistElements[0].textContent = "NOCH OFFEN";
+    });
 
-        finalistElements[1].textContent = "NOCH OFFEN";
+}
 
-        return;
 
+/* =========================================================
+   20b. KOPFBEREICH – ANZAHL DER TEAMS
+========================================================= */
+
+function renderSeasonMeta() {
+
+    const teamCount = document.getElementById("teamCount");
+
+    if (teamCount) {
+        teamCount.textContent = `${teams.length} Teams`;
     }
 
-    finalistElements[0].textContent =
+    const finalPlaces = document.getElementById("finalPlaceCount");
 
-        ranking[0]?.name || "NOCH OFFEN";
-
-    finalistElements[1].textContent =
-
-        ranking[1]?.name || "NOCH OFFEN";
+    if (finalPlaces) {
+        finalPlaces.textContent = `${FINAL_PLACES} Teams`;
+    }
 
 }
 
@@ -2414,9 +1886,12 @@ function renderPage() {
 
     renderFinalists();
 
+    renderSeasonMeta();
+
     renderLastUpdate();
 
 }
+
 
 
 /* =========================================================
@@ -2427,118 +1902,30 @@ async function initQualification() {
 
     try {
 
-        console.log(
+        console.log("Qualifikationsdaten werden geladen.");
 
-            "Springfever 2027 – Qualifikationsdaten werden geladen."
+        const data = await TeamDaten.loadQualification(EVENT_CONFIG.quali);
 
-        );
+        spielplan = data.spielplan;
+        ergebnisse = data.ergebnisse;
+        teams = data.teams;
+        finale = data.finale;
 
-        const [
-
-            scheduleData,
-
-            resultData,
-
-            teamData
-
-        ] = await Promise.all([
-
-            loadCSV(
-
-                CSV_URLS.spielplan,
-
-                [
-
-                    "Match_ID",
-
-                    "Datum",
-
-                    "Team_Blau",
-
-                    "Team_Rot"
-
-                ]
-
-            ),
-
-            loadCSV(
-
-                CSV_URLS.ergebnisse,
-
-                [
-
-                    "Match_ID",
-
-                    "Kampagne_ID",
-
-                    "Kampagne",
-
-                    "Kapitel",
-
-                    "Max_Punkte",
-
-                    "Team_Blau_Punkte_kum",
-
-                    "Team_Rot_Punkte_kum",
-
-                    "Status"
-
-                ]
-
-            ),
-
-            loadCSV(
-
-                CSV_URLS.teams,
-
-                [
-
-                    "Team_ID",
-
-                    "Teamname",
-
-                    "Spieler"
-
-                ]
-
-            )
-
-        ]);
-
-        spielplan = scheduleData;
-
-        ergebnisse = resultData;
-
-        teams = teamData;
-
-        console.log("CSV-Daten erfolgreich geladen.");
-
-        console.log("Spielplan:", spielplan);
-
-        console.log("Ergebnisse:", ergebnisse);
-
-        console.log("Teams:", teams);
+        console.log("CSV-Daten erfolgreich geladen.", data);
 
         renderPage();
 
     } catch (error) {
 
         console.error(
-
             "Fehler beim Laden der Qualifikationsdaten:",
-
             error
-
         );
 
         const containers = [
-
             document.getElementById("rankingContainer"),
-
             document.getElementById("upcomingMatchesContainer"),
-
             document.getElementById("matchHistoryContainer")
-
         ];
 
         containers.forEach(container => {
@@ -2546,17 +1933,12 @@ async function initQualification() {
             if (!container) return;
 
             container.innerHTML = `
-
                 <div class="data-error">
-
                     Die Qualifikationsdaten konnten nicht geladen werden.
-
                     Bitte überprüfe die Google-Sheets-Veröffentlichung
-
                     und die Spaltennamen.
-
+                    <small>${escapeHTML(error.message || error)}</small>
                 </div>
-
             `;
 
         });
@@ -2571,9 +1953,6 @@ async function initQualification() {
 ========================================================= */
 
 document.addEventListener(
-
     "DOMContentLoaded",
-
     initQualification
-
 );

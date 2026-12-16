@@ -24,7 +24,12 @@ const EVENT_CONFIG = {
 
         // Tab "Finale" (Platz | Team_ID). Leer lassen ("") =
         // Finalisten kommen immer automatisch aus der Rangliste.
-        finale: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?gid=907294960&single=true&output=csv"
+        finale: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEzLAat9ecGXb_Ewevw8mPX76YAlxPS4hrvReOibwVuA9pCxWLmGnGdLBx3LQRqr_-_PYjR9bM52jA/pub?gid=907294960&single=true&output=csv",
+
+        // Tab "Startseite" (Einstellung | Wert): Phase und Termine
+        // für den Hero der Startseite. Leer lassen ("") = es gelten
+        // die Standardwerte oben in indexfolder/startseite.js.
+        startseite: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQbGuQj2xs_VuNjc927UZJ3D1lm2Dzxnzu2zdwKEjlQK_q5QIFM1BoDxqlS0Y66aiw-yxLT1D6YE-60/pub?gid=646734875&single=true&output=csv"
 
     },
 

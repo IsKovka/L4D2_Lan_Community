@@ -19,12 +19,37 @@
     --color-muted: #999999;
     --color-border: rgba(255, 255, 255, 0.08);
     --color-border-orange: rgba(255, 91, 0, 0.25);
-    --color-blue: #4c9fff;
-    --color-red: #ff5b5b;
     --radius-small: 7px;
     --radius-medium: 12px;
     --radius-large: 18px;
     --content-width: 1250px;
+}
+
+/* Teamfarben
+   Die Farben kommen aus dem Google Sheet (Tab "Teams") und werden
+   per JavaScript als Variablen an die Elemente gehängt:
+   --team-color      Grundfarbe (Balken, Flächen)
+   --team-text       helle, lesbare Variante (Namen, Punkte)
+   --team-muted      gedämpfte Variante (Punkte des Verlierers)
+   --team-glow       Leuchten der Siegerpunktzahl
+   --team-glow-soft  weiches Leuchten
+   In einer Begegnung liegen an der Karte --team-1-... und
+   --team-2-...; .team-1 und .team-2 übersetzen sie auf --team-... */
+
+.team-1 {
+    --team-color: var(--team-1-color);
+    --team-text: var(--team-1-text);
+    --team-muted: var(--team-1-muted);
+    --team-glow: var(--team-1-glow);
+    --team-glow-soft: var(--team-1-glow-soft);
+}
+
+.team-2 {
+    --team-color: var(--team-2-color);
+    --team-text: var(--team-2-text);
+    --team-muted: var(--team-2-muted);
+    --team-glow: var(--team-2-glow);
+    --team-glow-soft: var(--team-2-glow-soft);
 }
 
 * {
@@ -430,6 +455,7 @@ nav {
 .ranking-team-info > strong {
     display: block;
     margin-bottom: 12px;
+    color: var(--team-text, var(--color-white));
     font-size: 1rem;
     font-weight: 800;
 }
@@ -807,12 +833,8 @@ nav {
     text-overflow: ellipsis;
 }
 
-.match-ticket-team.blue .match-ticket-name {
-    color: var(--color-blue);
-}
-
-.match-ticket-team.red .match-ticket-name {
-    color: var(--color-red);
+.match-ticket-team .match-ticket-name {
+    color: var(--team-text, var(--color-white));
 }
 
 /* Punktzahl (nur Match-History): Teamfarbe, Sieger leuchtet */
@@ -820,6 +842,7 @@ nav {
 .match-ticket-score {
     flex: 0 0 auto;
     min-width: 56px;
+    color: var(--team-muted, var(--color-muted));
     font-size: 1.3rem;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
@@ -827,29 +850,14 @@ nav {
     text-align: right;
 }
 
-.match-ticket-team.blue .match-ticket-score {
-    color: #4d86d6;
-}
-
-.match-ticket-team.red .match-ticket-score {
-    color: #e85a60;
-}
-
-.match-ticket-team.blue.is-winner .match-ticket-score {
-    color: var(--color-blue);
+.match-ticket-team.is-winner .match-ticket-score {
+    color: var(--team-text, var(--color-white));
     text-shadow:
-        0 0 8px rgba(76, 159, 255, 0.8),
-        0 0 18px rgba(76, 159, 255, 0.45);
+        0 0 8px var(--team-glow, transparent),
+        0 0 18px var(--team-glow-soft, transparent);
 }
 
-.match-ticket-team.red.is-winner .match-ticket-score {
-    color: var(--color-red);
-    text-shadow:
-        0 0 8px rgba(255, 91, 91, 0.8),
-        0 0 18px rgba(255, 91, 91, 0.45);
-}
-
-/* Desktop: beide Teams in einer Zeile, links blau, rechts rot,
+/* Desktop: beide Teams in einer Zeile, links Team 1, rechts Team 2,
    in der Mitte VS (anstehend) bzw. Doppelpunkt (Historie).
    Die Punkte stehen dadurch direkt an der Mitte. */
 
@@ -873,18 +881,18 @@ nav {
         column-gap: 18px;
     }
 
-    .match-ticket-team.blue {
+    .match-ticket-team.team-1 {
         grid-column: 1;
         grid-row: 1;
     }
 
-    .match-ticket-team.red {
+    .match-ticket-team.team-2 {
         grid-column: 3;
         grid-row: 1;
         flex-direction: row-reverse;
     }
 
-    .match-ticket-team.red .match-ticket-name {
+    .match-ticket-team.team-2 .match-ticket-name {
         text-align: right;
     }
 
@@ -892,7 +900,7 @@ nav {
         min-width: 0;
     }
 
-    .match-ticket-team.red .match-ticket-score {
+    .match-ticket-team.team-2 .match-ticket-score {
         text-align: left;
     }
 
@@ -1113,12 +1121,14 @@ nav {
     align-items: center;
     margin: 0 18px 18px;
     padding: 20px 16px;
+    /* Seitliche Tönung in der Farbe des jeweiligen Teams */
+    background: rgba(255, 255, 255, 0.02);
     background: linear-gradient(
         90deg,
-        rgba(76, 159, 255, 0.10),
+        color-mix(in srgb, var(--team-1-text, transparent) 12%, transparent),
         rgba(20, 20, 20, 0) 42%,
         rgba(20, 20, 20, 0) 58%,
-        rgba(255, 91, 91, 0.10)
+        color-mix(in srgb, var(--team-2-text, transparent) 12%, transparent)
     );
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 14px;
@@ -1138,12 +1148,12 @@ nav {
     min-width: 0;
 }
 
-.match-duel-team.blue .match-duel-player {
+.match-duel-team.team-1 .match-duel-player {
     flex-direction: row-reverse;
 }
 
-.match-duel-team.blue .match-duel-name,
-.match-duel-team.blue .match-duel-empty {
+.match-duel-team.team-1 .match-duel-name,
+.match-duel-team.team-1 .match-duel-empty {
     text-align: right;
 }
 
@@ -1209,7 +1219,7 @@ nav {
     }
 
     .match-duel-player,
-    .match-duel-team.blue .match-duel-player {
+    .match-duel-team.team-1 .match-duel-player {
         flex-direction: column;
         align-items: center;
         flex: 1 1 0;
@@ -1224,7 +1234,7 @@ nav {
     }
 
     .match-duel-name,
-    .match-duel-team.blue .match-duel-name {
+    .match-duel-team.team-1 .match-duel-name {
         max-width: 100%;
         font-size: 0.85rem;
         text-align: center;
@@ -1395,42 +1405,24 @@ nav {
     text-overflow: ellipsis;
 }
 
-.match-campaign-score.blue .match-campaign-team {
-    color: var(--color-blue);
-}
-
-.match-campaign-score.red .match-campaign-team {
-    color: var(--color-red);
+.match-campaign-score .match-campaign-team {
+    color: var(--team-text, var(--color-white));
 }
 
 .match-campaign-score strong {
     display: block;
     margin-top: 3px;
+    color: var(--team-muted, var(--color-muted));
     font-size: 1.3rem;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
 }
 
-.match-campaign-score.blue strong {
-    color: #4d86d6;
-}
-
-.match-campaign-score.red strong {
-    color: #e85a60;
-}
-
-.match-campaign-score.blue.is-winner strong {
-    color: var(--color-blue);
+.match-campaign-score.is-winner strong {
+    color: var(--team-text, var(--color-white));
     text-shadow:
-        0 0 8px rgba(76, 159, 255, 0.8),
-        0 0 18px rgba(76, 159, 255, 0.45);
-}
-
-.match-campaign-score.red.is-winner strong {
-    color: var(--color-red);
-    text-shadow:
-        0 0 8px rgba(255, 91, 91, 0.8),
-        0 0 18px rgba(255, 91, 91, 0.45);
+        0 0 8px var(--team-glow, transparent),
+        0 0 18px var(--team-glow-soft, transparent);
 }
 
 .match-campaign-bar {
@@ -1448,20 +1440,12 @@ nav {
     border-radius: 2px;
 }
 
-.match-campaign-score.blue .match-campaign-bar span {
-    background: #4d86d6;
+.match-campaign-score .match-campaign-bar span {
+    background: var(--team-muted, var(--color-muted));
 }
 
-.match-campaign-score.red .match-campaign-bar span {
-    background: #e85a60;
-}
-
-.match-campaign-score.blue.is-winner .match-campaign-bar span {
-    background: var(--color-blue);
-}
-
-.match-campaign-score.red.is-winner .match-campaign-bar span {
-    background: var(--color-red);
+.match-campaign-score.is-winner .match-campaign-bar span {
+    background: var(--team-text, var(--color-white));
 }
 
 /* Kapiteltabelle: Maximum klein unter dem Namen,
@@ -1538,24 +1522,15 @@ nav {
     font-size: 0.66rem;
 }
 
-.match-chapter-row .blue {
-    color: #4d86d6;
+.match-chapter-row .team-1,
+.match-chapter-row .team-2 {
+    color: var(--team-muted, var(--color-muted));
     opacity: 0.75;
 }
 
-.match-chapter-row .red {
-    color: #e85a60;
-    opacity: 0.75;
-}
-
-.match-chapter-row .blue.is-win {
-    color: var(--color-blue);
-    font-weight: 900;
-    opacity: 1;
-}
-
-.match-chapter-row .red.is-win {
-    color: var(--color-red);
+.match-chapter-row .team-1.is-win,
+.match-chapter-row .team-2.is-win {
+    color: var(--team-text, var(--color-white));
     font-weight: 900;
     opacity: 1;
 }
@@ -1570,21 +1545,14 @@ nav {
     letter-spacing: 0.6px;
 }
 
-.match-chapter-head .blue,
-.match-chapter-head .red {
+.match-chapter-head .team-1,
+.match-chapter-head .team-2 {
+    color: var(--team-text, var(--color-white));
     opacity: 1;
 }
 
 .match-chapter-head .match-chapter-text span {
     color: inherit;
-}
-
-.match-chapter-head .blue {
-    color: var(--color-blue);
-}
-
-.match-chapter-head .red {
-    color: var(--color-red);
 }
 
 .match-chapter-total {
@@ -1809,7 +1777,15 @@ nav {
 .final-qualification-team {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 8px;
+}
+
+.final-qualification-logo {
+    width: clamp(48px, 9vw, 72px);
+    height: clamp(48px, 9vw, 72px);
+    object-fit: contain;
+    filter: drop-shadow(0 0 14px var(--team-glow-soft, transparent));
 }
 
 .final-qualification-team span {
@@ -1820,8 +1796,15 @@ nav {
 }
 
 .final-qualification-team strong {
+    color: var(--team-text, var(--color-white));
     font-size: 1.2rem;
     font-weight: 900;
+    text-shadow:
+        0 0 10px var(--team-glow-soft, transparent);
+}
+
+.final-qualification-team.is-open strong {
+    color: var(--color-muted);
 }
 
 .final-vs {

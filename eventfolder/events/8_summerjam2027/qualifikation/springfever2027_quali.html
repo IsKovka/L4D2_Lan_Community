@@ -81,7 +81,7 @@
 
                 <div class="meta-item">
                     <span class="meta-label">TEAMS</span>
-                    <strong>3 Teams</strong>
+                    <strong id="teamCount">– Teams</strong>
                 </div>
 
                 <div class="meta-item">
@@ -91,7 +91,7 @@
 
                 <div class="meta-item">
                     <span class="meta-label">FINALPLÄTZE</span>
-                    <strong>2 Teams</strong>
+                    <strong id="finalPlaceCount">– Teams</strong>
                 </div>
 
             </div>
@@ -193,7 +193,7 @@
                         <span>SAISONFORTSCHRITT</span>
 
                         <strong id="completedMatchProgress">
-                            0 / 12 BEGEGNUNGEN
+                            – BEGEGNUNGEN
                         </strong>
 
                     </div>
@@ -326,11 +326,11 @@
 
             <div class="final-qualification">
 
-                <div class="final-qualification-team">
+                <div class="final-qualification-team is-open">
 
-                    <strong>
-                        PLATZ 1
-                    </strong>
+                    <span>PLATZ 1</span>
+
+                    <strong>WIRD GELADEN</strong>
 
                 </div>
 
@@ -340,11 +340,11 @@
                 </div>
 
 
-                <div class="final-qualification-team">
+                <div class="final-qualification-team is-open">
 
-                    <strong>
-                        PLATZ 2
-                    </strong>
+                    <span>PLATZ 2</span>
+
+                    <strong>WIRD GELADEN</strong>
 
                 </div>
 
@@ -389,6 +389,10 @@
     ====================================================== -->
 
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <script src="../../0allgemein/teamdaten.js"></script>
+
+    <script src="../event_config.js"></script>
 
     <script src="quali_script.js"></script>
 
