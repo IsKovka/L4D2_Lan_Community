@@ -50,7 +50,7 @@ const players = {
 
         name: "Psytech",
         image: "spielerfolder/Psytech.png",
-        role: "Der vorsichtige oder so kp",
+        role: "Der vorsichtige oder so",
         trophies: 1,
         eventsPlayed: 5,
         quote: "Wir machen aus den Sharks kleine Oktopussies.",
@@ -78,7 +78,7 @@ const players = {
 
         name: "Jabawoozee",
         image: "spielerfolder/Jabawoozee.png",
-        role: "",
+        role: "Cetirizin Überdosen ballern",
         trophies: 4,
         eventsPlayed: 7,
         quote: "",
@@ -129,7 +129,7 @@ const players = {
         eventsPlayed: 7,
         quote: "Insta-Charge-Wahrscheinlichkeit ca. 1,9%",
 
-        campaign: "Die Gemeinde",
+        campaign: "Todeszone",
         survivor: "Ellis",
         weapon: "AK-47",
         enemy: "Charger",
@@ -277,15 +277,15 @@ const players = {
         role: "Feel Good Manager",
         trophies: 4,
         eventsPlayed: 7,
-        quote: "ich hab doch gesagt da steht ein Boomer, du Missgeburt - Sung Tzu (Art of War)",
+        quote: "ich hab doch gesagt da steht ein Boomer, du Opfer - Sung Tzu (Art of War)",
 
         campaign: "KaDeWe Shopping Mall",
         survivor: "Coach",
         weapon: "Autoschrotze",
-        enemy: "DIMI UND SEINE VERSCHISSENEN BLOCKS",
+        enemy: "Schokk und seine verschissenen blocks",
 
         moment:
-            "Christo und sein Glasscheibenholocaust",
+            "Cete und sein Glasscheibensprengkommando",
 
         wins: [
 
@@ -321,7 +321,7 @@ const players = {
 
         name: "Cete",
         image: "spielerfolder/Cete.png",
-        role: "Spawnkiller",
+        role: "CS-Pro",
         trophies: 4,
         eventsPlayed: 6,
         quote: "Jungs, ich muss des Spiel noch downloaden.",
@@ -396,15 +396,15 @@ const players = {
 
         name: "Kenji",
         image: "spielerfolder/Kenji.png",
-        role: "",
+        role: "新手",
         trophies: 0,
         eventsPlayed: 0,
-        quote: "",
+        quote: "日落後，我們的生活便由我們所追求的愛來指引。",
 
-        campaign: "",
-        survivor: "",
-        weapon: "",
-        enemy: "",
+        campaign: "慈悲",
+        survivor: "教練",
+        weapon: "武士刀",
+        enemy: "健康的睡眠節律",
 
         moment:
             "",

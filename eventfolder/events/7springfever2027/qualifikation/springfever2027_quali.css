@@ -60,7 +60,7 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 90px;
+    scroll-padding-top: 20px;
 }
 
 body {
@@ -92,77 +92,67 @@ button {
 
 /* =========================================================
    1. NAVIGATION
+   Wie auf Startseite, Events und Spieler (nicht sticky).
+   Handy-Werte stehen unter 11.1.
 ========================================================= */
 
 nav {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
     width: 100%;
     height: 76px;
-    background: rgba(8, 8, 8, 0.96);
+
+    background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
-    backdrop-filter: blur(12px);
 }
 
 .nav-container {
     width: 100%;
     max-width: 1200px;
     height: 100%;
+
     margin: 0 auto;
     padding: 0 25px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 10px;
 }
-
-/* Logo */
 
 .logo {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-width: 0;
-}
-
-.logo a {
     display: block;
 }
 
+/* Logo ist ein breites Querformat (ca. 5:1) */
 .logo img {
-    display: block;
-    width: 145px;
-    max-height: 58px;
+    width: 210px;
     height: auto;
     object-fit: contain;
 }
 
-/* Navigationslinks */
-
 .nav-links {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
     gap: 35px;
-    margin-left: auto;
-    flex: 0 0 auto;
-    list-style: none;
-}
 
-.nav-links li {
+    flex: 0 0 auto;
     list-style: none;
 }
 
 .nav-links a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    color: #aaa;
+    min-height: 40px;
+
+    color: #aaaaaa;
+
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.8px;
     text-transform: uppercase;
     white-space: nowrap;
+
     transition: color 0.2s ease;
 }
 
@@ -1833,31 +1823,34 @@ nav {
 
 /* =========================================================
    9. FOOTER UND SYSTEMMELDUNGEN
+   Footer wie auf Startseite, Events und Spieler.
 ========================================================= */
 
 footer {
-    padding: 30px 25px;
     background: #050505;
     border-top: 1px solid var(--color-border);
 }
 
-.footer-content {
-    max-width: var(--content-width);
-    margin: auto;
+.footer-container {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+    padding: 22px 25px;
+
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
 }
 
-.footer-content p {
-    color: #777777;
-    font-size: 0.72rem;
-}
+.footer-container p {
+    color: #8a8a8a;
 
-#lastUpdate {
-    color: #666666;
-    font-size: 0.68rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
 }
 
 .empty-results,
@@ -1910,10 +1903,6 @@ footer {
 ========================================================= */
 
 @media (max-width: 1000px) {
-
-    .nav-links {
-        gap: 1.5rem;
-    }
 
     .ranking-table-header,
     .ranking-row {
@@ -2029,64 +2018,28 @@ footer {
     ===================================================== */
 
     nav {
-        position: static;
-        top: auto;
-        height: 64px;
-        min-height: 64px;
+        height: 60px;
     }
 
     .nav-container {
-        width: 100%;
-        height: 64px;
         padding: 0 14px;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .logo {
-        flex: 0 1 auto;
-        min-width: 0;
-    }
-
-    .logo a {
-        display: block;
     }
 
     .logo img {
-        display: block;
-        width: clamp(88px, 24vw, 112px);
-        max-height: 44px;
-        height: auto;
-        object-fit: contain;
+        width: clamp(120px, 37vw, 160px);
     }
 
     .nav-links {
-        display: flex;
-        flex: 0 0 auto;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        align-items: center;
-        gap: clamp(7px, 2vw, 12px);
-        margin-left: auto;
-    }
-
-    .nav-links li {
-        flex: 0 0 auto;
+        gap: clamp(9px, 3vw, 14px);
     }
 
     .nav-links a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 34px;
-        font-size: 0.65rem;
-        letter-spacing: 0.35px;
-        white-space: nowrap;
+        font-size: 10px;
+        letter-spacing: 0.4px;
+    }
+
+    .footer-container {
+        padding: 22px 16px;
     }
 
 
@@ -2655,28 +2608,6 @@ footer {
 
 @media (max-width: 400px) {
 
-    /* Navigation */
-
-    .nav-container {
-        padding: 0 10px;
-        gap: 6px;
-    }
-
-    .logo img {
-        width: 82px;
-        max-height: 40px;
-    }
-
-    .nav-links {
-        gap: 7px;
-    }
-
-    .nav-links a {
-        font-size: 0.58rem;
-        letter-spacing: 0.1px;
-    }
-
-
     /* Hero-Metadaten */
 
     .season-meta {
@@ -2857,30 +2788,6 @@ footer {
 ========================================================= */
 
 @media (max-width: 400px) {
-
-    /* =====================================================
-       NAVIGATION
-    ===================================================== */
-
-    .nav-container {
-        padding: 0 10px;
-        gap: 6px;
-    }
-
-    .logo img {
-        width: 82px;
-        max-height: 40px;
-    }
-
-    .nav-links {
-        gap: 7px;
-    }
-
-    .nav-links a {
-        font-size: 0.58rem;
-        letter-spacing: 0.1px;
-    }
-
 
     /* =====================================================
        HERO-METADATEN
