@@ -1833,10 +1833,10 @@ footer {
 
 .footer-container {
     width: 100%;
-    max-width: 1200px;
+    max-width: var(--content-width);
 
     margin: 0 auto;
-    padding: 22px 25px;
+    padding: 22px var(--page-padding);
 
     display: flex;
     align-items: center;
@@ -1846,11 +1846,35 @@ footer {
 }
 
 .footer-container p {
-    color: #8a8a8a;
+    color: var(--color-muted-dark);
 
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.3px;
+}
+
+.footer-points {
+    color: var(--color-orange);
+    font-weight: 900;
+}
+
+.footer-legal {
+    max-width: 760px;
+    margin: 14px auto 0;
+    padding: 0 20px;
+    text-align: center;
+}
+.footer-legal a {
+    font-size: 13px;
+    color: #e8893a;
+    text-decoration: none;
+}
+.footer-legal a:hover { text-decoration: underline; }
+.footer-legal p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #8a847c;
 }
 
 .empty-results,
