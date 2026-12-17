@@ -952,6 +952,32 @@ nav {
    11. HIGHLIGHTS – YOUTUBE
 ========================================================= */
 
+.highlights-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.highlights-head h2 { margin: 0; }
+
+.stream-links { display: flex; gap: 6px; }
+.stream-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  transition: background .2s;
+}
+.stream-links a:hover { background: rgba(255, 255, 255, .06); }
+.stream-links img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
+}
+
 .highlights-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1059,6 +1085,8 @@ nav {
     font-size: 11px;
     line-height: 1.55;
 }
+
+
 
 /* =========================================================
    12. EVENTS & LANs
