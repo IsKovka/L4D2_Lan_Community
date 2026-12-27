@@ -1385,12 +1385,20 @@ body.ansicht-pause .brand { display: none; }
 
     // Erst die schnelle Live-Schnittstelle, bei einem Fehler die
     // veröffentlichten CSVs wie auf der Website.
+    let hadLive = false;      // einmal Live-Daten bekommen?
+    let lastStamp = "";       // Zeitstempel der zuletzt angezeigten Live-Daten
+    let busy = false;         // läuft gerade schon ein Abruf?
+
     async function loadData() {
         if (LIVE_URL) {
             try {
                 const res = await fetch(LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "_=" + Date.now());
                 const json = await res.json();
                 if (!json.spielplan || !json.ergebnisse || !json.teams) throw new Error("unvollständige Antwort");
+                // Eine ältere Antwort, die erst nach einer neueren ankommt, ignorieren.
+                if (json.stand && lastStamp && json.stand < lastStamp) return null;
+                lastStamp = json.stand || lastStamp;
+                hadLive = true;
                 return {
                     data: {
                         spielplan: json.spielplan,
@@ -1401,6 +1409,13 @@ body.ansicht-pause .brand { display: none; }
                     lanRows: json.lan || []
                 };
             } catch (error) {
+                // Hatten wir schon Live-Daten, bleibt der letzte Stand stehen.
+                // Die veröffentlichten CSVs sind oft älter und würden
+                // Punkte wieder "zurückdrehen".
+                if (hadLive) {
+                    console.warn("Live-Schnittstelle kurz nicht erreichbar, Stand bleibt:", error);
+                    return null;
+                }
                 console.warn("Live-Schnittstelle nicht erreichbar, nutze CSV:", error);
             }
         }
@@ -1412,8 +1427,12 @@ body.ansicht-pause .brand { display: none; }
     }
 
     async function update() {
+        if (busy) return;
+        busy = true;
         try {
-            const { data, lanRows } = await loadData();
+            const loaded = await loadData();
+            if (!loaded) return;          // nichts Neues → Anzeige bleibt
+            const { data, lanRows } = loaded;
             const ranking = TeamDaten.calculateRanking(data, CAMPAIGNS);
             data.ergebnisse.forEach(r => { if (clean(r.Kampagne)) campaignIds[clean(r.Kampagne)] = clean(r.Kampagne_ID); });
 
@@ -1435,11 +1454,18 @@ body.ansicht-pause .brand { display: none; }
             $("brandEvent").textContent = "SPRINGFEVER 2027 · " + (PHASE === "lan" ? "LAN-FINALE" : "ONLINE-QUALI");
             $({ tabelle: "board", pause: "pause" }[VIEW] || "bar").classList.remove("hidden");
             $("error").classList.add("hidden");
+            if (params.has("debug")) {
+                $("error").textContent = (hadLive ? "LIVE " + lastStamp : "CSV (veröffentlicht)") + " · " + new Date().toLocaleTimeString("de-DE");
+                $("error").style.background = "rgba(0,0,0,.75)";
+                $("error").classList.remove("hidden");
+            }
         } catch (error) {
             console.error(error);
             // Alter Stand bleibt sichtbar, nur ein Hinweis kommt dazu.
             $("error").textContent = "Overlay: Daten konnten nicht geladen werden (" + (error.message || error) + ")";
             $("error").classList.remove("hidden");
+        } finally {
+            busy = false;
         }
     }
 
