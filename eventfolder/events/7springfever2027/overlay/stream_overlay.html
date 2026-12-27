@@ -27,7 +27,7 @@
     &position=unten    Leiste unten statt oben
     &refresh=10        Sekunden bis zum Neuladen (Standard: 10 mit Live-
                        Schnittstelle, sonst 30)
-    &live=https://script.google.com/macros/s/AKfycbw9PLzVz1DSt6PvOp_DAZMDg_aBcXg16IhZq6WFXvVogewxH5ut7VjhBOONnn3v1gk81A/exec
+    &live=https://script.google.com/macros/s/.../exec
                        Live-Schnittstelle, falls nicht in event_config.js
     &ohnelogo          SafeRoom-Logo ausblenden
     &spieler=Kovka     eigener Name über der eigenen Healthbar
@@ -800,9 +800,27 @@ body.ansicht-pause .brand { display: none; }
 <div class="error hidden" id="error"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<script src="../../0allgemein/teamdaten.js"></script>
-<script src="../event_config.js"></script>
 <script>
+// teamdaten.js und event_config.js immer frisch laden (mit Zeitstempel),
+// damit OBS nie eine alte, zwischengespeicherte Config benutzt.
+(function loadFresh(files, done) {
+    const next = () => {
+        const file = files.shift();
+        if (!file) return done();
+        const tag = document.createElement("script");
+        tag.src = file + "?v=" + Date.now();
+        tag.onload = next;
+        tag.onerror = () => {
+            const box = document.getElementById("error");
+            box.textContent = "Overlay: " + file + " konnte nicht geladen werden";
+            box.classList.remove("hidden");
+        };
+        document.head.appendChild(tag);
+    };
+    next();
+})(["../../0allgemein/teamdaten.js", "../event_config.js"], () => startOverlay());
+
+function startOverlay() {
 (() => {
 
     /* ---------- Einstellungen ---------- */
@@ -1389,6 +1407,7 @@ body.ansicht-pause .brand { display: none; }
     let lastStamp = "";       // Zeitstempel der zuletzt angezeigten Live-Daten
     let busy = false;         // läuft gerade schon ein Abruf?
     let liveFails = 0;        // Fehlversuche in Folge
+    let lastLiveError = "";   // Grund des letzten Fehlschlags
 
     async function loadData() {
         if (LIVE_URL) {
@@ -1403,7 +1422,16 @@ body.ansicht-pause .brand { display: none; }
                         LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "_=" + Date.now(),
                         { signal: ctrl.signal, cache: "no-store" }
                     );
-                    json = await res.json();
+                    const text = await res.text();
+                    try {
+                        json = JSON.parse(text);
+                    } catch (e) {
+                        // Google liefert bei Script-Fehlern eine HTML-Seite.
+                        const body = (text.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [, text])[1];
+                        const hint = body.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, " ")
+                            .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+                        throw new Error("keine Daten, Google meldet: " + hint);
+                    }
                 } finally {
                     clearTimeout(timer);
                 }
@@ -1427,8 +1455,11 @@ body.ansicht-pause .brand { display: none; }
                 // ausweichen: die sind oft älter und drehen Punkte zurück.
                 // Der letzte Stand bleibt einfach stehen.
                 liveFails++;
+                lastLiveError = error.name === "AbortError" ? "Zeitüberschreitung" : (error.message || String(error));
                 console.warn("Live-Schnittstelle nicht erreichbar, Stand bleibt:", error);
-                if (liveFails >= 3) throw new Error("Live-Schnittstelle antwortet nicht, neuer Versuch läuft");
+                if (liveFails >= 3) throw new Error(
+                    "Live-Schnittstelle: " + lastLiveError + " · URL endet auf …" + LIVE_URL.slice(-14)
+                );
                 return null;
             }
         }
@@ -1491,6 +1522,7 @@ body.ansicht-pause .brand { display: none; }
     loop();
 
 })();
+}
 </script>
 </body>
 </html>
