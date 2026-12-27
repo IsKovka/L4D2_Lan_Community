@@ -27,7 +27,7 @@
     &position=unten    Leiste unten statt oben
     &refresh=10        Sekunden bis zum Neuladen (Standard: 10 mit Live-
                        Schnittstelle, sonst 30)
-    &live=https://script.google.com/macros/s/.../exec
+    &live=https://script.google.com/macros/s/AKfycbw9PLzVz1DSt6PvOp_DAZMDg_aBcXg16IhZq6WFXvVogewxH5ut7VjhBOONnn3v1gk81A/exec
                        Live-Schnittstelle, falls nicht in event_config.js
     &ohnelogo          SafeRoom-Logo ausblenden
     &spieler=Kovka     eigener Name über der eigenen Healthbar
@@ -1393,8 +1393,20 @@ body.ansicht-pause .brand { display: none; }
     async function loadData() {
         if (LIVE_URL) {
             try {
-                const res = await fetch(LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "_=" + Date.now());
-                const json = await res.json();
+                // Nach längerer Pause braucht Google beim ersten Aufruf ein paar
+                // Sekunden. Nach 20 Sekunden wird abgebrochen und neu versucht.
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 20000);
+                let json;
+                try {
+                    const res = await fetch(
+                        LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "_=" + Date.now(),
+                        { signal: ctrl.signal, cache: "no-store" }
+                    );
+                    json = await res.json();
+                } finally {
+                    clearTimeout(timer);
+                }
                 if (!json.spielplan || !json.ergebnisse || !json.teams) throw new Error("unvollständige Antwort");
                 // Eine ältere Antwort, die erst nach einer neueren ankommt, ignorieren.
                 if (json.stand && lastStamp && json.stand < lastStamp) return null;
@@ -1416,7 +1428,7 @@ body.ansicht-pause .brand { display: none; }
                 // Der letzte Stand bleibt einfach stehen.
                 liveFails++;
                 console.warn("Live-Schnittstelle nicht erreichbar, Stand bleibt:", error);
-                if (!hadLive || liveFails >= 3) throw new Error("Live-Schnittstelle antwortet nicht");
+                if (liveFails >= 3) throw new Error("Live-Schnittstelle antwortet nicht, neuer Versuch läuft");
                 return null;
             }
         }
@@ -1470,8 +1482,13 @@ body.ansicht-pause .brand { display: none; }
         }
     }
 
-    update();
-    setInterval(update, REFRESH);
+    // Nach einem Fehlschlag schneller neu versuchen (z. B. direkt nach dem
+    // PC-Start, wenn das Internet noch nicht da ist), sonst im normalen Takt.
+    async function loop() {
+        await update();
+        setTimeout(loop, liveFails > 0 ? 3000 : REFRESH);
+    }
+    loop();
 
 })();
 </script>
