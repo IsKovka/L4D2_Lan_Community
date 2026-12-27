@@ -25,7 +25,10 @@
 
     &match=M120272     feste Begegnung statt automatischer Wahl
     &position=unten    Leiste unten statt oben
-    &refresh=30        Sekunden bis zum Neuladen der Daten
+    &refresh=10        Sekunden bis zum Neuladen (Standard: 10 mit Live-
+                       Schnittstelle, sonst 30)
+    &live=https://script.google.com/macros/s/.../exec
+                       Live-Schnittstelle, falls nicht in event_config.js
     &ohnelogo          SafeRoom-Logo ausblenden
     &spieler=Kovka     eigener Name über der eigenen Healthbar
     &spielerx=1748     Position des Namens (Pixel von links)
@@ -808,7 +811,9 @@ body.ansicht-pause .brand { display: none; }
     const VIEW = (params.get("ansicht") || "leiste").toLowerCase();
     const PHASE = (params.get("phase") || "quali").toLowerCase();
     const FIXED_MATCH = (params.get("match") || "").trim();
-    const REFRESH = Math.max(10, Number(params.get("refresh")) || 30) * 1000;
+    // Live-Schnittstelle (Apps Script): liest das Sheet ohne Google-Cache.
+    const LIVE_URL = (params.get("live") || EVENT_CONFIG.live || "").trim();
+    const REFRESH = Math.max(5, Number(params.get("refresh")) || (LIVE_URL ? 10 : 30)) * 1000;
     const CAMPAIGNS = EVENT_CONFIG.kampagnenProBegegnung;
 
     document.body.classList.add("ansicht-" + VIEW);
@@ -909,12 +914,12 @@ body.ansicht-pause .brand { display: none; }
         return rowsByCampaign.map(rows => {
             let t1 = 0, t2 = 0, played = 0;
 
+            // Jedes Team behält seinen letzten eingetragenen Stand,
+            // auch wenn beim anderen Team schon das nächste Kapitel steht.
             rows.forEach(row => {
-                if (hasValue(row[col1]) || hasValue(row[col2])) {
-                    t1 = parseNumber(row[col1]);
-                    t2 = parseNumber(row[col2]);
-                    played++;
-                }
+                if (hasValue(row[col1])) t1 = parseNumber(row[col1]);
+                if (hasValue(row[col2])) t2 = parseNumber(row[col2]);
+                if (hasValue(row[col1]) || hasValue(row[col2])) played++;
             });
 
             const hasStatus = rows.some(row => "Status" in row);
@@ -1376,9 +1381,39 @@ body.ansicht-pause .brand { display: none; }
 
     /* ---------- Laden ---------- */
 
+    const LAN_COLUMNS = ["Kampagne", "Kapitel", "Max_Punkte", "Finalist_1_Kum", "Finalist_2_Kum"];
+
+    // Erst die schnelle Live-Schnittstelle, bei einem Fehler die
+    // veröffentlichten CSVs wie auf der Website.
+    async function loadData() {
+        if (LIVE_URL) {
+            try {
+                const res = await fetch(LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "_=" + Date.now());
+                const json = await res.json();
+                if (!json.spielplan || !json.ergebnisse || !json.teams) throw new Error("unvollständige Antwort");
+                return {
+                    data: {
+                        spielplan: json.spielplan,
+                        ergebnisse: json.ergebnisse,
+                        teams: TeamDaten.buildTeams(json.teams),
+                        finale: json.finale || []
+                    },
+                    lanRows: json.lan || []
+                };
+            } catch (error) {
+                console.warn("Live-Schnittstelle nicht erreichbar, nutze CSV:", error);
+            }
+        }
+        const data = await TeamDaten.loadQualification(freshAll(EVENT_CONFIG.quali));
+        const lanRows = PHASE === "lan"
+            ? await TeamDaten.loadCSV(fresh(EVENT_CONFIG.lan.ergebnisse), LAN_COLUMNS)
+            : [];
+        return { data, lanRows };
+    }
+
     async function update() {
         try {
-            const data = await TeamDaten.loadQualification(freshAll(EVENT_CONFIG.quali));
+            const { data, lanRows } = await loadData();
             const ranking = TeamDaten.calculateRanking(data, CAMPAIGNS);
             data.ergebnisse.forEach(r => { if (clean(r.Kampagne)) campaignIds[clean(r.Kampagne)] = clean(r.Kampagne_ID); });
 
@@ -1386,10 +1421,7 @@ body.ansicht-pause .brand { display: none; }
                 const finalists = TeamDaten.determineFinalists(
                     data, CAMPAIGNS, EVENT_CONFIG.finalplaetze
                 );
-                const rows = await TeamDaten.loadCSV(
-                    fresh(EVENT_CONFIG.lan.ergebnisse),
-                    ["Kampagne", "Kapitel", "Max_Punkte", "Finalist_1_Kum", "Finalist_2_Kum"]
-                );
+                const rows = lanRows;
                 if (VIEW === "tabelle") renderLanBoard(finalists, rows);
                 else if (VIEW === "pause") renderLanPause(finalists, rows);
                 else renderLanBar(finalists, rows);

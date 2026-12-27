@@ -10,6 +10,11 @@
 
 const EVENT_CONFIG = {
 
+    // Live-Schnittstelle fürs Stream-Overlay (Google Apps Script,
+    // siehe overlay/apps_script_live.gs). Liest das Sheet ohne die
+    // Verzögerung von "Im Web veröffentlichen". Leer = CSV wie bisher.
+    live: "https://script.google.com/macros/s/AKfycbw9PLzVz1DSt6PvOp_DAZMDg_aBcXg16IhZq6WFXvVogewxH5ut7VjhBOONnn3v1gk81A/exec",
+
     // Quali-Sheet (Datei 1)
     quali: {
 
