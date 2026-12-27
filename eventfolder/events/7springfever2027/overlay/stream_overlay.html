@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Springfever 2027 – Stream-Overlay</title>
+<!--
+=========================================================
+  SPRINGFEVER 2027 – STREAM-OVERLAY FÜR OBS
+
+  Liest dieselben Google-Sheets wie die Website
+  (../event_config.js) und aktualisiert sich selbst.
+
+  Als Browserquelle in OBS, Größe 1920 x 1080.
+  Einstellungen über die Adresse (alles optional):
+
+    ?ansicht=leiste    schmale Leiste fürs Gameplay (Standard)
+    ?ansicht=tabelle   große Rangliste
+    ?ansicht=pause     Pausen-Bildschirm: BE RIGHT BACK, aktuelles Match,
+                       Zwischenstand, Laufband (Raucherpause / Best-of)
+    &rueckblick=Wintermajor 2026   Text "Jetzt im Rückblick" (leer = aus)
+    &ticker=Text 1|Text 2          eigene Zusatztexte fürs Laufband
+
+    &phase=quali       Online-Quali (Standard)
+    &phase=lan         LAN-Finale (Finalist 1 vs. Finalist 2)
+
+    &match=M120272     feste Begegnung statt automatischer Wahl
+    &position=unten    Leiste unten statt oben
+    &refresh=30        Sekunden bis zum Neuladen der Daten
+    &ohnelogo          SafeRoom-Logo ausblenden
+    &spieler=Kovka     eigener Name über der eigenen Healthbar
+    &spielerx=1748     Position des Namens (Pixel von links)
+    &spielery=956      Position des Namens (Pixel von oben)
+    &stil=scorebug     Aussehen: scorebug (Standard) | klassisch | infiziert
+
+  Beispiel:
+    stream_overlay.html?ansicht=tabelle&phase=quali
+=========================================================
+-->
+<style>
+:root {
+    --orange: #ff5b00;
+    --bg: rgba(8, 8, 8, 0.9);
+    --card: rgba(21, 21, 21, 0.92);
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #f2f2f2;
+    --muted: #9a9a9a;
+    --team-1-color: #555;
+    --team-2-color: #555;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent;
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.hidden { display: none !important; }
+
+
+/* ---------- LEISTE (Gameplay) ---------- */
+
+.bar {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 18px;
+    display: flex;
+    align-items: stretch;
+    height: 74px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+body.unten .bar { top: auto; bottom: 18px; }
+
+.bar-event {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 22px;
+    border-right: 1px solid var(--line);
+    min-width: 230px;
+    white-space: nowrap;
+}
+
+.bar-event .kicker {
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.bar-event strong {
+    font-size: 21px;
+    letter-spacing: 1px;
+    margin-top: 3px;
+}
+
+.bar-team {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    min-width: 250px;
+}
+
+.bar-team.t1 {
+    justify-content: flex-end;
+    background: linear-gradient(90deg, transparent, var(--team-1-color));
+}
+
+.bar-team.t2 {
+    background: linear-gradient(270deg, transparent, var(--team-2-color));
+}
+
+.bar-team img { height: 50px; width: 50px; object-fit: contain; }
+
+.bar-team .name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+}
+
+.bar-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    min-width: 270px;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.bar-score .points {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 34px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-score .points .sep { color: var(--muted); font-size: 26px; }
+
+.bar-score .points .lead { color: var(--orange); }
+
+.bar-score .info {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.bar-score .info b { color: var(--text); font-weight: 700; }
+
+.bar-standings {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 22px;
+    border-left: 1px solid var(--line);
+}
+
+.mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.mini .rank { color: var(--orange); font-weight: 800; }
+
+.mini .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--team-color);
+    box-shadow: 0 0 6px var(--team-color);
+}
+
+.mini .pts { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.flash { animation: flash 1.6s ease-out; }
+
+@keyframes flash {
+    0%   { color: #fff; text-shadow: 0 0 22px var(--orange); transform: scale(1.18); }
+    100% { text-shadow: none; transform: scale(1); }
+}
+
+
+/* ---------- TABELLE (Pause / Best-of) ---------- */
+
+.board {
+    position: absolute;
+    top: 60px;
+    left: 60px;
+    width: 760px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+.board-head {
+    padding: 26px 30px 20px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 91, 0, 0.14), transparent);
+}
+
+.board-head .kicker {
+    color: var(--orange);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.board-head h1 {
+    font-size: 38px;
+    letter-spacing: 1px;
+    margin-top: 6px;
+}
+
+.board-head .sub {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-top: 6px;
+    text-transform: uppercase;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 64px 70px 1fr 110px 130px;
+    align-items: center;
+    padding: 14px 30px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--team-shadow, transparent), transparent 55%);
+    border-left: 4px solid var(--team-color, transparent);
+}
+
+.row .place { font-size: 30px; font-weight: 800; color: var(--orange); }
+
+.row img { width: 52px; height: 52px; object-fit: contain; }
+
+.row .team strong { font-size: 22px; letter-spacing: 1px; display: block; }
+
+.row .team span { color: var(--muted); font-size: 13px; display: block; margin-top: 4px; }
+
+.row .col { text-align: right; }
+
+.row .col strong { font-size: 24px; font-variant-numeric: tabular-nums; display: block; }
+
+.row .col span {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.cutline {
+    padding: 7px 30px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    background: rgba(255, 91, 0, 0.08);
+    border-bottom: 1px solid rgba(255, 91, 0, 0.3);
+}
+
+.board-foot {
+    padding: 18px 30px 22px;
+}
+
+.board-foot .label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.board-foot .match {
+    margin-top: 6px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.board-foot .match em {
+    font-style: normal;
+    color: var(--orange);
+    margin-right: 10px;
+}
+
+.board-foot .camps { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+.progress {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    margin-top: 14px;
+    overflow: hidden;
+}
+
+.progress div { height: 100%; background: var(--orange); }
+
+.error {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    padding: 10px 16px;
+    background: rgba(120, 0, 0, 0.85);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* =========================================================
+   STILE  (&stil=klassisch | scorebug | infiziert)
+========================================================= */
+
+@font-face { font-family: "Bebas"; src: url("fonts/BebasNeue-Regular.ttf"); }
+@font-face { font-family: "Oswald"; src: url("fonts/Oswald-var.ttf"); font-weight: 200 700; }
+
+/* ---------- Stil: SCOREBUG (kompakt, E-Sport) ---------- */
+
+body.stil-scorebug .bar {
+    top: 0;
+    height: 62px;
+    border-radius: 0 0 6px 6px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    font-family: "Bebas", Arial, sans-serif;
+}
+body.stil-scorebug.unten .bar { top: auto; bottom: 0; }
+body.stil-scorebug .bar-event,
+body.stil-scorebug .bar-standings { display: none; }
+body.stil-scorebug .bar-team {
+    min-width: 300px;
+    padding: 0 26px;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.6));
+}
+body.stil-scorebug .bar-team.t1 {
+    background: linear-gradient(90deg, rgba(10,10,10,.92) 0%, var(--team-1-color) 70%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 22px 100%);
+}
+body.stil-scorebug .bar-team.t2 {
+    background: linear-gradient(270deg, rgba(10,10,10,.92) 0%, var(--team-2-color) 70%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+}
+body.stil-scorebug .bar-team .name { font-size: 34px; letter-spacing: 2px; }
+body.stil-scorebug .bar-team img { height: 46px; width: 46px; }
+body.stil-scorebug .bar-score {
+    min-width: 230px;
+    background: #0b0b0b;
+    border-bottom: 4px solid var(--orange);
+    position: relative;
+}
+body.stil-scorebug .bar-score .points { font-size: 50px; font-weight: 400; gap: 16px; line-height: 1; }
+body.stil-scorebug .bar-score .points .sep { font-size: 34px; }
+body.stil-scorebug .bar-score .info {
+    position: absolute;
+    top: 100%;
+    margin-top: 8px;
+    padding: 6px 16px;
+    background: rgba(10,10,10,.88);
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+body.stil-scorebug .bar-score .info {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* ---------- Stil: INFIZIERT (L4D-Look, rau) ---------- */
+
+body.stil-infiziert .bar {
+    top: 14px;
+    height: 80px;
+    border: 0;
+    border-radius: 0;
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        rgba(12, 12, 10, 0.86);
+    box-shadow: none;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,.7));
+    font-family: "Oswald", Arial, sans-serif;
+    clip-path: var(--torn);
+}
+body.stil-infiziert.unten .bar { top: auto; bottom: 14px; }
+body.stil-infiziert .bar-event .kicker { letter-spacing: 4px; font-weight: 600; }
+body.stil-infiziert .bar-event strong { font-weight: 700; font-size: 24px; letter-spacing: 2px; }
+body.stil-infiziert .bar-team .name { font-weight: 700; font-size: 26px; letter-spacing: 2px; text-transform: uppercase; }
+body.stil-infiziert .bar-team.t1 {
+    background: radial-gradient(120% 140% at 100% 50%, var(--team-1-color) 0%, transparent 70%);
+}
+body.stil-infiziert .bar-team.t2 {
+    background: radial-gradient(120% 140% at 0% 50%, var(--team-2-color) 0%, transparent 70%);
+}
+body.stil-infiziert .bar-score { background: transparent; min-width: 260px; }
+body.stil-infiziert .bar-score .points {
+    font-family: "Bebas", Arial, sans-serif;
+    font-weight: 400;
+    font-size: 54px;
+    line-height: .95;
+}
+body.stil-infiziert .bar-score .points .lead {
+    color: #ff6a10;
+    text-shadow: 0 0 14px rgba(255, 91, 0, .65);
+}
+body.stil-infiziert .bar-score .info { font-family: Arial, sans-serif; }
+body.stil-infiziert .bar-standings { border-left: 1px dashed rgba(255,255,255,.15); }
+body.stil-infiziert .bar-event { border-right: 1px dashed rgba(255,255,255,.15); }
+body.stil-infiziert .mini { font-family: "Oswald", Arial, sans-serif; font-size: 17px; letter-spacing: 1px; }
+
+/* Spielernamen unter dem Teamnamen */
+.nameblock { display: flex; flex-direction: column; line-height: 1; }
+.bar-team.t1 .nameblock { align-items: flex-end; text-align: right; }
+.players {
+    display: none;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: .5px;
+    color: rgba(255, 255, 255, .82);
+    margin-top: 5px;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
+body.stil-scorebug .players { display: block; }
+body.stil-scorebug .bar { height: 70px; }
+body.stil-scorebug .bar-team { min-width: 380px; }
+body.stil-scorebug .bar-team .name { font-size: 32px; }
+
+/* SafeRoom-Logo oben links, Eventname darunter */
+.brand {
+    position: absolute;
+    top: 18px;
+    left: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .85));
+}
+.brand img { height: 44px; display: block; }
+.brand span {
+    margin: 4px 0 0 52px;
+    font-family: "Bebas", Arial, sans-serif;
+    font-size: 21px;
+    letter-spacing: 3px;
+    color: var(--orange);
+}
+body.unten .brand { top: auto; bottom: 22px; }
+body.ohne-logo .brand { display: none; }
+/* In der Tabellen-Ansicht sitzt die Karte oben links, das Logo kommt in die Karte. */
+body.ansicht-tabelle .brand { top: 92px; left: auto; right: 0; display: none; }
+.board-head .logo { height: 34px; display: block; margin-bottom: 14px; }
+
+/* Eigener Spielername über der eigenen Healthbar (unten rechts) */
+.me {
+    position: absolute;
+    left: var(--me-x, 1748px);
+    top: var(--me-y, 956px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Bebas", Arial, sans-serif;
+    font-size: 34px;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .95);
+}
+.me::before {
+    content: "";
+    width: 5px;
+    height: 26px;
+    border-radius: 2px;
+    background: var(--team-color, var(--orange));
+    box-shadow: 0 0 8px var(--team-color, var(--orange));
+}
+
+/* ---------- PAUSE (Raucherpause / Best-of, ganzer Bildschirm) ---------- */
+
+body.ansicht-pause .brand { display: none; }
+
+.pause { position: absolute; inset: 0; font-family: "Bebas", Arial, sans-serif; }
+
+/* oben links: Logo + BE RIGHT BACK */
+.p-brb {
+    position: absolute;
+    top: 34px;
+    left: 44px;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .85));
+}
+.p-brb img { height: 48px; display: block; }
+.p-brb h1 {
+    margin-top: 10px;
+    font-weight: 400;
+    font-size: 128px;
+    line-height: .85;
+    letter-spacing: 4px;
+    color: #fff;
+}
+.p-brb h1 span { color: var(--orange); text-shadow: 0 0 28px rgba(255, 91, 0, .55); }
+.p-brb .sub {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: rgba(255, 255, 255, .85);
+}
+.p-brb .sub::before {
+    content: "";
+    width: 46px;
+    height: 3px;
+    background: var(--orange);
+}
+
+/* oben rechts: Rückblick-Hinweis */
+.p-replay {
+    position: absolute;
+    top: 40px;
+    right: 44px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 12px 18px;
+    background: rgba(8, 8, 8, .82);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
+}
+.p-replay .rec {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e3242b;
+    box-shadow: 0 0 12px #e3242b;
+    animation: rec 1.4s ease-in-out infinite;
+}
+@keyframes rec { 50% { opacity: .25; } }
+.p-replay .txt { line-height: 1; }
+.p-replay .txt small {
+    display: block;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+.p-replay .txt strong { font-size: 28px; font-weight: 400; letter-spacing: 2px; }
+
+/* unten: aktuelles Match */
+.p-match {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    transform: translateX(-50%);
+    width: 1300px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(8, 8, 8, .86);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .7);
+}
+.p-match .label {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--orange);
+    font-weight: 700;
+    z-index: 2;
+}
+.p-teams {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    height: 140px;
+}
+.p-team {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 30px;
+}
+.p-team.t1 {
+    justify-content: flex-end;
+    text-align: right;
+    background: linear-gradient(90deg, transparent 0%, var(--team-1-color) 100%);
+}
+.p-team.t2 { background: linear-gradient(270deg, transparent 0%, var(--team-2-color) 100%); }
+.p-team img { width: 80px; height: 80px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.p-team .nm { font-size: 40px; letter-spacing: 2px; line-height: .95; white-space: nowrap; text-shadow: 0 3px 10px rgba(0,0,0,.8); }
+.p-team .nm small {
+    display: block;
+    margin-top: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: .5px;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .85);
+}
+.p-score {
+    padding: 18px 30px 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 74px;
+    background: #090909;
+    border-bottom: 4px solid var(--orange);
+    font-variant-numeric: tabular-nums;
+}
+.p-score .sep { color: var(--muted); font-size: 54px; }
+.p-score .lead { color: var(--orange); text-shadow: 0 0 22px rgba(255, 91, 0, .5); }
+.p-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 14px;
+    border-top: 1px solid var(--line);
+}
+.p-box {
+    position: relative;
+    height: 112px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .03);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 22px;
+}
+.p-box > * { position: relative; }
+.p-box.next { background: linear-gradient(90deg, rgba(255, 91, 0, .16), transparent 80%); border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange), 0 0 24px rgba(255, 91, 0, .25); }
+.p-box .k {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+.p-box.next .k { color: var(--orange); }
+.p-box .v { font-size: 40px; letter-spacing: 2px; line-height: 1; margin-top: 6px; }
+.p-box .d { font-family: Arial, sans-serif; font-size: 14px; color: rgba(255,255,255,.8); margin-top: 6px; }
+.p-box .d b { font-family: "Bebas", Arial, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 1px; }
+.p-box .d .w { color: var(--orange); }
+.p-box.empty { opacity: .55; }
+
+/* rechts unten über dem Ticker: Mini-Rangliste */
+.p-table {
+    position: absolute;
+    left: 44px;
+    top: 290px;
+    width: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(8, 8, 8, .82);
+    border: 1px solid var(--line);
+}
+.p-table .hd {
+    padding: 10px 16px;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+}
+.p-table .r {
+    display: grid;
+    grid-template-columns: 22px 30px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 16px;
+    border-left: 3px solid var(--team-color);
+    border-bottom: 1px solid var(--line);
+    font-size: 21px;
+    letter-spacing: 1px;
+}
+.p-table .r .pl { color: var(--orange); }
+.p-table .r img { width: 28px; height: 28px; object-fit: contain; }
+.p-table .r .pt { font-variant-numeric: tabular-nums; }
+.p-table .r.cut { border-bottom: 1px dashed rgba(255, 91, 0, .6); }
+
+/* ganz unten: Laufband */
+.p-ticker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54px;
+    display: flex;
+    align-items: stretch;
+    background: rgba(6, 6, 6, .92);
+    border-top: 2px solid var(--orange);
+    overflow: hidden;
+}
+.p-ticker .tag {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: 0 26px 0 22px;
+    background: var(--orange);
+    color: #0b0b0b;
+    font-size: 28px;
+    letter-spacing: 2px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+}
+.p-ticker .track {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.p-ticker .run {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker var(--ticker-time, 40s) linear infinite;
+    will-change: transform;
+}
+.p-ticker .run span {
+    padding: 0 34px;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: #eee;
+}
+.p-ticker .run span b { color: var(--orange); font-weight: 400; }
+.p-ticker .run span::after { content: "✕"; color: var(--orange); margin-left: 68px; font-size: 20px; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+</style>
+</head>
+<body>
+
+<div class="brand">
+    <img src="../../../../indexfolder/startseitenfotos/nav-logo.PNG" alt="SafeRoom LAN">
+    <span id="brandEvent">SPRINGFEVER 2027 · ONLINE-QUALI</span>
+</div>
+
+<div class="me hidden" id="me"><span id="meName"></span></div>
+
+<div class="bar hidden" id="bar">
+    <div class="bar-event">
+        <span class="kicker" id="barKicker">ONLINE-QUALI</span>
+        <strong>SPRINGFEVER 2027</strong>
+    </div>
+    <div class="bar-team t1">
+        <div class="nameblock">
+            <span class="name" id="t1Name">–</span>
+            <span class="players" id="t1Players"></span>
+        </div>
+        <img id="t1Logo" alt="">
+    </div>
+    <div class="bar-score">
+        <div class="points">
+            <span id="t1Points">0</span>
+            <span class="sep">:</span>
+            <span id="t2Points">0</span>
+        </div>
+        <div class="info" id="barInfo">Daten werden geladen</div>
+    </div>
+    <div class="bar-team t2">
+        <img id="t2Logo" alt="">
+        <div class="nameblock">
+            <span class="name" id="t2Name">–</span>
+            <span class="players" id="t2Players"></span>
+        </div>
+    </div>
+    <div class="bar-standings" id="barStandings"></div>
+</div>
+
+<div class="board hidden" id="board"></div>
+
+<div class="pause hidden" id="pause"></div>
+
+<div class="error hidden" id="error"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="../../0allgemein/teamdaten.js"></script>
+<script src="../event_config.js"></script>
+<script>
+(() => {
+
+    /* ---------- Einstellungen ---------- */
+
+    const params = new URLSearchParams(location.search);
+    const VIEW = (params.get("ansicht") || "leiste").toLowerCase();
+    const PHASE = (params.get("phase") || "quali").toLowerCase();
+    const FIXED_MATCH = (params.get("match") || "").trim();
+    const REFRESH = Math.max(10, Number(params.get("refresh")) || 30) * 1000;
+    const CAMPAIGNS = EVENT_CONFIG.kampagnenProBegegnung;
+
+    document.body.classList.add("ansicht-" + VIEW);
+    if (params.has("ohnelogo")) document.body.classList.add("ohne-logo");
+
+    const ME = (params.get("spieler") || "").trim();
+    if (params.get("spielerx")) document.documentElement.style.setProperty("--me-x", Number(params.get("spielerx")) + "px");
+    if (params.get("spielery")) document.documentElement.style.setProperty("--me-y", Number(params.get("spielery")) + "px");
+
+    const STYLE = (params.get("stil") || "scorebug").toLowerCase();
+    document.body.classList.add("stil-" + STYLE);
+
+    // Ausgefranste Kanten für den Stil "infiziert".
+    (function tornEdges() {
+        const pts = [];
+        let seed = 7;
+        const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+        for (let x = 0; x <= 100; x += 1.2) pts.push(`${x.toFixed(1)}% ${(rnd() * 7).toFixed(1)}px`);
+        pts.push("100% 50%");
+        for (let x = 100; x >= 0; x -= 1.2) pts.push(`${x.toFixed(1)}% calc(100% - ${(rnd() * 7).toFixed(1)}px)`);
+        pts.push("0% 50%");
+        document.documentElement.style.setProperty("--torn", `polygon(${pts.join(",")})`);
+    })();
+
+    if ((params.get("position") || "").toLowerCase() === "unten") {
+        document.body.classList.add("unten");
+    }
+
+    TeamDaten.setup({
+        logoPfad: "../Teamlogos/",
+        spielerPfad: "../../../../spielerfolder/"
+    });
+
+    const { clean, escapeHTML, hasValue, parseNumber, formatPoints } = TeamDaten;
+
+    const $ = id => document.getElementById(id);
+
+    // Zeitstempel anhängen, damit OBS keine alte Kopie aus dem
+    // Browser-Cache nimmt.
+    const fresh = url => url
+        ? url + (url.includes("?") ? "&" : "?") + "_=" + Date.now()
+        : url;
+
+    const freshAll = obj => Object.fromEntries(
+        Object.entries(obj).map(([key, url]) => [key, fresh(url)])
+    );
+
+
+    /* ---------- Hilfen ---------- */
+
+    function parseDate(value) {
+        const raw = clean(value);
+        let m = raw.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+        if (m) {
+            let year = Number(m[3]);
+            if (year < 100) year += 2000;
+            return new Date(year, Number(m[2]) - 1, Number(m[1]));
+        }
+        m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return null;
+    }
+
+    // Gleiche Regel wie auf der Quali-Seite: Uhrzeit aus dem Sheet,
+    // sonst Mittwoch 18:00, Samstag 21:00 / 23:00.
+    function matchTime(match, spielplan) {
+        const raw = clean(match.Datum);
+        const explicit = raw.match(/(\d{1,2})[:.](\d{2})\s*(?:uhr)?\s*$/i);
+        if (explicit && /\s/.test(raw)) {
+            return explicit[1].padStart(2, "0") + ":" + explicit[2];
+        }
+        const date = parseDate(raw);
+        if (!date) return "";
+        if (date.getDay() === 3) return "18:00";
+        if (date.getDay() === 6) {
+            const sameDay = spielplan.filter(row => {
+                const other = parseDate(row.Datum);
+                return other && other.toDateString() === date.toDateString();
+            });
+            const pos = sameDay.findIndex(row => clean(row.Match_ID) === clean(match.Match_ID));
+            return pos > 0 ? "23:00" : "21:00";
+        }
+        return "";
+    }
+
+    function dateLabel(match, spielplan) {
+        const date = parseDate(match.Datum);
+        const time = matchTime(match, spielplan);
+        const day = date
+            ? date.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })
+            : clean(match.Datum);
+        return [day, time && time + " Uhr"].filter(Boolean).join(" · ");
+    }
+
+    // Kampagnen einer Begegnung mit dem aktuellen Stand.
+    // col1/col2: Spaltennamen der kumulierten Punkte.
+    function campaignStates(rowsByCampaign, col1, col2) {
+        return rowsByCampaign.map(rows => {
+            let t1 = 0, t2 = 0, played = 0;
+
+            rows.forEach(row => {
+                if (hasValue(row[col1]) || hasValue(row[col2])) {
+                    t1 = parseNumber(row[col1]);
+                    t2 = parseNumber(row[col2]);
+                    played++;
+                }
+            });
+
+            const hasStatus = rows.some(row => "Status" in row);
+            const done = hasStatus
+                ? TeamDaten.isCampaignComplete(rows)
+                : played === rows.length;
+
+            // Aktuelles Kapitel: erstes, das noch nicht fertig ist.
+            let current = rows.findIndex(row => hasStatus
+                ? clean(row.Status).toLowerCase() !== "fertig"
+                : !(hasValue(row[col1]) || hasValue(row[col2])));
+
+            if (current < 0) current = rows.length - 1;
+
+            return {
+                id: clean(rows[0].Kampagne_ID),
+                name: clean(rows[0].Kampagne),
+                chapters: rows.length,
+                chapterIndex: current,
+                chapterName: clean(rows[current].Kapitel),
+                t1, t2, played, done
+            };
+        });
+    }
+
+    function summarize(states) {
+        const total1 = states.reduce((s, c) => s + c.t1, 0);
+        const total2 = states.reduce((s, c) => s + c.t2, 0);
+        const started = states.some(c => c.played > 0);
+        const complete = states.length > 0 && states.every(c => c.done);
+        const currentIndex = states.findIndex(c => !c.done);
+        return { total1, total2, started, complete, currentIndex };
+    }
+
+    function setPoints(id, value) {
+        const el = $(id);
+        const text = formatPoints(value);
+        if (el.textContent !== text) {
+            el.textContent = text;
+            if (el.dataset.ready) {
+                el.classList.remove("flash");
+                void el.offsetWidth;
+                el.classList.add("flash");
+            }
+            el.dataset.ready = "1";
+        }
+    }
+
+    function setTeam(side, team, fallback) {
+        $(`t${side}Name`).textContent = team ? team.name : fallback;
+        $(`t${side}Players`).textContent = team ? team.players.join(" · ") : "";
+        const logo = $(`t${side}Logo`);
+        if (team && team.logo) {
+            if (logo.getAttribute("src") !== team.logo) logo.src = team.logo;
+            logo.style.visibility = "";
+        } else {
+            logo.style.visibility = "hidden";
+        }
+        TeamDaten.applyVars(document.documentElement, team, `--team-${side}`);
+    }
+
+    function infoLine(states, summary) {
+        if (summary.complete) return "<b>Begegnung beendet</b>";
+        const c = states[summary.currentIndex];
+        if (!c) return "";
+        return `Kampagne <b>${summary.currentIndex + 1}/${states.length}</b> · `
+            + `<b>${escapeHTML(c.name)}</b> · Kapitel <b>${c.chapterIndex + 1}/${c.chapters}</b> `
+            + escapeHTML(c.chapterName);
+    }
+
+    function leadClass(summary) {
+        $("t1Points").classList.toggle("lead", summary.total1 > summary.total2);
+        $("t2Points").classList.toggle("lead", summary.total2 > summary.total1);
+    }
+
+    function renderMiniStandings(ranking) {
+        $("barStandings").innerHTML = ranking.map((team, i) => `
+            <div class="mini" style="${TeamDaten.cssVars(team)}">
+                <span class="rank">${i + 1}</span>
+                <span class="dot"></span>
+                <span>${escapeHTML(TeamDaten.shortName(team.name).toUpperCase())}</span>
+                <span class="pts">${formatPoints(team.totalPoints)}</span>
+            </div>`).join("");
+    }
+
+
+    /* ---------- Quali ---------- */
+
+    function qualiMatches(data) {
+        const grouped = TeamDaten.groupResultsByMatch(data.ergebnisse);
+
+        return data.spielplan.map(match => {
+            const id = clean(match.Match_ID);
+            const states = campaignStates(
+                Object.values(grouped[id] || {}),
+                "Team_1_Punkte_kum",
+                "Team_2_Punkte_kum"
+            );
+            return {
+                match,
+                id,
+                team1: TeamDaten.findTeam(data.teams, match.Team_1),
+                team2: TeamDaten.findTeam(data.teams, match.Team_2),
+                states,
+                summary: summarize(states)
+            };
+        });
+    }
+
+    // Laufende Begegnung, sonst die nächste, sonst die letzte.
+    function pickMatch(matches) {
+        if (FIXED_MATCH) {
+            const fixed = matches.find(m => m.id === FIXED_MATCH);
+            if (fixed) return fixed;
+        }
+        return matches.find(m => m.summary.started && !m.summary.complete)
+            || matches.find(m => !m.summary.complete)
+            || matches[matches.length - 1];
+    }
+
+    function renderQualiBar(data, ranking) {
+        const matches = qualiMatches(data);
+        const m = pickMatch(matches);
+
+        $("barKicker").textContent = "ONLINE-QUALI";
+
+        if (!m) return;
+
+        setTeam(1, m.team1, "TEAM 1");
+        setTeam(2, m.team2, "TEAM 2");
+        setPoints("t1Points", m.summary.total1);
+        setPoints("t2Points", m.summary.total2);
+        leadClass(m.summary);
+
+        $("barInfo").innerHTML = m.summary.started
+            ? infoLine(m.states, m.summary)
+            : `Nächste Begegnung · <b>${escapeHTML(dateLabel(m.match, data.spielplan))}</b>`;
+
+        renderMiniStandings(ranking);
+    }
+
+    function renderQualiBoard(data, ranking) {
+        const matches = qualiMatches(data);
+        const done = matches.filter(m => m.summary.complete).length;
+        const next = matches.find(m => m.summary.started && !m.summary.complete)
+            || matches.find(m => !m.summary.complete);
+        const places = EVENT_CONFIG.finalplaetze;
+
+        const rows = ranking.map((team, i) => `
+            ${i === places ? `<div class="cutline">▲ PLÄTZE 1–${places} SPIELEN DAS LAN-FINALE</div>` : ""}
+            <div class="row" style="${TeamDaten.cssVars(team)}">
+                <span class="place">${String(i + 1).padStart(2, "0")}</span>
+                ${team.logo ? `<img src="${escapeHTML(team.logo)}" alt="">` : "<span></span>"}
+                <div class="team">
+                    <strong>${escapeHTML(team.name)}</strong>
+                    <span>${team.players.map(escapeHTML).join(" · ")}</span>
+                </div>
+                <div class="col">
+                    <strong>${team.playedMatches} / ${team.scheduledMatches}</strong>
+                    <span>Begegnungen</span>
+                </div>
+                <div class="col">
+                    <strong>${formatPoints(team.totalPoints)}</strong>
+                    <span>Punkte</span>
+                </div>
+            </div>`).join("");
+
+        let foot = "";
+
+        if (next) {
+            const live = next.summary.started;
+            foot = `
+                <div class="label">${live ? "LÄUFT GERADE" : "NÄCHSTE BEGEGNUNG"}</div>
+                <div class="match">
+                    <em>${live
+                        ? formatPoints(next.summary.total1) + " : " + formatPoints(next.summary.total2)
+                        : escapeHTML(dateLabel(next.match, data.spielplan))}</em>
+                    ${escapeHTML(next.team1?.name || "–")} vs ${escapeHTML(next.team2?.name || "–")}
+                </div>
+                <div class="camps">${next.states.map(c => escapeHTML(c.name)).join(" · ")}</div>`;
+        }
+
+        $("board").innerHTML = `
+            <div class="board-head">
+                <img class="logo" src="../../../../indexfolder/startseitenfotos/nav-logo.PNG" alt="">
+                <div class="kicker">ONLINE-QUALIFIKATION · ZONEMOD</div>
+                <h1>SPRINGFEVER 2027</h1>
+                <div class="sub">Aktuelle Rangliste</div>
+            </div>
+            ${rows}
+            <div class="board-foot">
+                ${foot}
+                <div class="progress"><div style="width:${matches.length ? (done / matches.length) * 100 : 0}%"></div></div>
+                <div class="camps" style="margin-top:8px">${done} / ${matches.length} Begegnungen gespielt</div>
+            </div>`;
+    }
+
+
+    const REPLAY = params.get("rueckblick") ?? "Wintermajor 2026";
+    const TICKER_EXTRA = (params.get("ticker") || "").split("|").map(t => t.trim()).filter(Boolean);
+
+    // Gemeinsamer Aufbau der Pausen-Ansicht.
+    // m: { label, team1, team2, total1, total2, states, summary, extra }
+    function renderPauseScreen(m, standings, tickerItems) {
+        const t = (team, i) => team ? team : { name: i === 1 ? "TEAM 1" : "TEAM 2", players: [] };
+        const a = t(m.team1, 1), b = t(m.team2, 2);
+        TeamDaten.applyVars(document.documentElement, m.team1, "--team-1");
+        TeamDaten.applyVars(document.documentElement, m.team2, "--team-2");
+
+        const prevBox = m.prev ? `
+            <div class="p-box">
+                <span class="k">EBEN GESPIELT</span>
+                <span class="v">${escapeHTML(m.prev.name)}</span>
+                <span class="d">${escapeHTML(TeamDaten.shortName(m.prev.teamA?.name || "–"))}
+                    <b class="${m.prev.t1 > m.prev.t2 ? "w" : ""}">${formatPoints(m.prev.t1)}</b> :
+                    <b class="${m.prev.t2 > m.prev.t1 ? "w" : ""}">${formatPoints(m.prev.t2)}</b>
+                    ${escapeHTML(TeamDaten.shortName(m.prev.teamB?.name || "–"))}</span>
+            </div>` : `
+            <div class="p-box empty">
+                <span class="k">EBEN GESPIELT</span>
+                <span class="v">–</span>
+            </div>`;
+
+        const nextBox = m.next ? `
+            <div class="p-box next">
+                <span class="k">NACH DER PAUSE</span>
+                <span class="v">${escapeHTML(m.next.name)}</span>
+                <span class="d">${escapeHTML(m.next.sub || "")}</span>
+            </div>` : `
+            <div class="p-box next">
+                <span class="k">NACH DER PAUSE</span>
+                <span class="v">${escapeHTML(m.nextFallback || "SIEGEREHRUNG")}</span>
+            </div>`;
+
+        const lead1 = m.total1 > m.total2, lead2 = m.total2 > m.total1;
+
+        const table = standings ? `
+            <div class="p-table">
+                <div class="hd">${escapeHTML(standings.title)}</div>
+                ${standings.rows.map((r, i) => `
+                    <div class="r ${standings.cut && i === standings.cut - 1 ? "cut" : ""}" style="${TeamDaten.cssVars(r.team)}">
+                        <span class="pl">${i + 1}</span>
+                        ${r.team?.logo ? `<img src="${escapeHTML(r.team.logo)}" alt="">` : "<span></span>"}
+                        <span>${escapeHTML(TeamDaten.shortName(r.team?.name || "–").toUpperCase())}</span>
+                        <span class="pt">${formatPoints(r.points)}</span>
+                    </div>`).join("")}
+            </div>` : "";
+
+        // Laufband: Inhalt doppelt, damit es nahtlos weiterläuft.
+        const items = tickerItems.map(x => `<span>${x}</span>`).join("");
+
+        $("pause").innerHTML = `
+            <div class="p-brb">
+                <img src="../../../../indexfolder/startseitenfotos/nav-logo.PNG" alt="SafeRoom LAN">
+                <h1>BE RIGHT <span>BACK</span></h1>
+                <div class="sub">GLEICH GEHT'S WEITER</div>
+            </div>
+            ${REPLAY ? `
+            <div class="p-replay">
+                <span class="rec"></span>
+                <span class="txt"><small>JETZT IM RÜCKBLICK</small><strong>${escapeHTML(REPLAY.toUpperCase())}</strong></span>
+            </div>` : ""}
+            <div class="p-match">
+                <div class="label">${escapeHTML(m.label)}</div>
+                <div class="p-teams">
+                    <div class="p-team t1">
+                        <div class="nm">${escapeHTML(a.name)}<small>${a.players.map(escapeHTML).join(" · ")}</small></div>
+                        ${a.logo ? `<img src="${escapeHTML(a.logo)}" alt="">` : ""}
+                    </div>
+                    <div class="p-score">
+                        <span class="${lead1 ? "lead" : ""}">${formatPoints(m.total1)}</span>
+                        <span class="sep">:</span>
+                        <span class="${lead2 ? "lead" : ""}">${formatPoints(m.total2)}</span>
+                    </div>
+                    <div class="p-team t2">
+                        ${b.logo ? `<img src="${escapeHTML(b.logo)}" alt="">` : ""}
+                        <div class="nm">${escapeHTML(b.name)}<small>${b.players.map(escapeHTML).join(" · ")}</small></div>
+                    </div>
+                </div>
+                <div class="p-flow">${prevBox}${nextBox}</div>
+            </div>
+            ${table}
+            <div class="p-ticker">
+                <div class="tag">SAFEROOM LAN</div>
+                <div class="track"><div class="run">${items}${items}</div></div>
+            </div>`;
+    }
+
+    function baseTicker() {
+        return [
+            `Für mehr Informationen besuche doch <b>www.saferoom-lan.de</b>`,
+            ...TICKER_EXTRA.map(escapeHTML)
+        ];
+    }
+
+    function renderQualiPause(data, ranking) {
+        const matches = qualiMatches(data);
+        const live = matches.find(x => x.summary.started && !x.summary.complete);
+        const m = pickMatch(matches);
+        const done = matches.filter(x => x.summary.complete).length;
+        const upcoming = matches.filter(x => !x.summary.complete && x !== m).slice(0, 1)[0];
+
+        const ticker = baseTicker();
+        ticker.push(`Online-Quali Springfever 2027 · <b>${done} / ${matches.length}</b> Begegnungen gespielt`);
+        if (ranking[0]) ticker.push(`Spitzenreiter: <b>${escapeHTML(ranking[0].name)}</b> mit ${formatPoints(ranking[0].totalPoints)} Punkten`);
+        if (upcoming) ticker.push(`Danach: <b>${escapeHTML(upcoming.team1?.name || "–")} vs ${escapeHTML(upcoming.team2?.name || "–")}</b> · ${escapeHTML(dateLabel(upcoming.match, data.spielplan))}`);
+        ticker.push(`Die Top ${EVENT_CONFIG.finalplaetze} spielen das <b>LAN-Finale</b>`);
+
+        // Eben gespielt: letzte fertige Kampagne dieser Begegnung,
+        // sonst die letzte Kampagne der zuletzt beendeten Begegnung.
+        const lastDone = (x) => {
+            const c = [...x.states].reverse().find(st => st.done);
+            return c ? { ...c, teamA: x.team1, teamB: x.team2 } : null;
+        };
+        let prev = m.summary.started ? lastDone(m) : null;
+        if (!prev) {
+            const before = [...matches].reverse().find(x => x.summary.complete && x !== m);
+            if (before) prev = lastDone(before);
+        }
+
+        const nextIndex = m.states.findIndex(st => !st.done);
+        const nextCamp = !m.summary.complete && nextIndex >= 0 ? {
+            ...m.states[nextIndex],
+            sub: m.summary.started
+                ? `Kampagne ${nextIndex + 1} von ${m.states.length}`
+                : `Neue Begegnung · ${dateLabel(m.match, data.spielplan)}`
+        } : null;
+
+        renderPauseScreen({
+            label: live ? "AKTUELLE BEGEGNUNG" : "NÄCHSTE BEGEGNUNG",
+            team1: m.team1, team2: m.team2,
+            total1: m.summary.total1, total2: m.summary.total2,
+            states: m.states, summary: m.summary,
+            prev, next: nextCamp,
+            nextFallback: "QUALI BEENDET"
+        }, {
+            title: "ZWISCHENSTAND QUALI",
+            cut: EVENT_CONFIG.finalplaetze,
+            rows: ranking.map(team => ({ team, points: team.totalPoints }))
+        }, ticker);
+    }
+
+
+    /* ---------- LAN-Finale ---------- */
+
+    function lanStates(rows) {
+        const byCampaign = {};
+        rows.forEach(row => {
+            const name = clean(row.Kampagne);
+            if (!name || !clean(row.Kapitel)) return;
+            (byCampaign[name] ??= []).push(row);
+        });
+        return campaignStates(Object.values(byCampaign), "Finalist_1_Kum", "Finalist_2_Kum");
+    }
+
+    function renderLanBar(finalists, rows) {
+        const states = lanStates(rows);
+        const summary = summarize(states);
+
+        $("barKicker").textContent = "LAN-FINALE";
+        setTeam(1, finalists[0], "FINALIST 1");
+        setTeam(2, finalists[1], "FINALIST 2");
+        setPoints("t1Points", summary.total1);
+        setPoints("t2Points", summary.total2);
+        leadClass(summary);
+        $("barInfo").innerHTML = summary.started ? infoLine(states, summary) : "<b>Gleich geht's los</b>";
+
+        // Rechts: Kampagnensiege statt Quali-Rangliste.
+        const wins1 = states.filter(c => c.done && c.t1 > c.t2).length;
+        const wins2 = states.filter(c => c.done && c.t2 > c.t1).length;
+        $("barStandings").innerHTML = `
+            <div class="mini"><span class="pts">KAMPAGNEN</span>
+            <span class="rank">${wins1} : ${wins2}</span></div>`;
+    }
+
+    function renderLanBoard(finalists, rows) {
+        const states = lanStates(rows);
+        const summary = summarize(states);
+        const vars = TeamDaten.cssVars;
+        const name = i => escapeHTML(finalists[i]?.name || `FINALIST ${i + 1}`);
+
+        const head = (i, total) => `
+            <div class="row" style="${vars(finalists[i])}">
+                <span class="place">${String(i + 1).padStart(2, "0")}</span>
+                ${finalists[i]?.logo ? `<img src="${escapeHTML(finalists[i].logo)}" alt="">` : "<span></span>"}
+                <div class="team"><strong>${name(i)}</strong>
+                    <span>${(finalists[i]?.players || []).map(escapeHTML).join(" · ")}</span></div>
+                <div class="col"></div>
+                <div class="col"><strong>${formatPoints(total)}</strong><span>Punkte</span></div>
+            </div>`;
+
+        const camps = states.map((c, i) => `
+            <div class="row">
+                <span class="place" style="font-size:18px">K${i + 1}</span>
+                <span></span>
+                <div class="team"><strong style="font-size:18px">${escapeHTML(c.name)}</strong>
+                    <span>${c.done ? "beendet" : c.played ? `läuft · Kapitel ${c.chapterIndex + 1}/${c.chapters}` : "offen"}</span></div>
+                <div class="col"></div>
+                <div class="col"><strong style="font-size:18px">${formatPoints(c.t1)} : ${formatPoints(c.t2)}</strong></div>
+            </div>`).join("");
+
+        $("board").innerHTML = `
+            <div class="board-head">
+                <img class="logo" src="../../../../indexfolder/startseitenfotos/nav-logo.PNG" alt="">
+                <div class="kicker">LAN-FINALE · ZONEMOD</div>
+                <h1>SPRINGFEVER 2027</h1>
+                <div class="sub">${name(0)} vs ${name(1)}</div>
+            </div>
+            ${head(0, summary.total1)}
+            ${head(1, summary.total2)}
+            <div class="cutline">KAMPAGNEN</div>
+            ${camps}`;
+    }
+
+
+    /* ---------- Eigener Name ---------- */
+
+    function renderMe(teams) {
+        const box = $("me");
+        if (!ME || VIEW !== "leiste") { box.classList.add("hidden"); return; }
+        const team = teams.find(t => t.players.some(p => p.toLowerCase() === ME.toLowerCase()));
+        const name = team ? team.players.find(p => p.toLowerCase() === ME.toLowerCase()) : ME;
+        $("meName").textContent = name.toUpperCase();
+        box.setAttribute("style", TeamDaten.cssVars(team));
+        box.classList.remove("hidden");
+    }
+
+
+    let campaignIds = {};
+
+    function renderLanPause(finalists, rows) {
+        const states = lanStates(rows);
+        const summary = summarize(states);
+        const wins1 = states.filter(c => c.done && c.t1 > c.t2).length;
+        const wins2 = states.filter(c => c.done && c.t2 > c.t1).length;
+
+        const ticker = baseTicker();
+        ticker.push(`LAN-Finale Springfever 2027 · Kampagnen <b>${wins1} : ${wins2}</b>`);
+        ticker.push(`<b>${states.filter(c => c.done).length} / ${states.length}</b> Kampagnen gespielt`);
+
+        const last = [...states].reverse().find(c => c.done);
+        const nextIndex = states.findIndex(c => !c.done);
+
+        renderPauseScreen({
+            label: "LAN-FINALE",
+            team1: finalists[0], team2: finalists[1],
+            total1: summary.total1, total2: summary.total2,
+            states, summary,
+            prev: last ? { ...last, id: last.id || campaignIds[last.name], teamA: finalists[0], teamB: finalists[1] } : null,
+            next: nextIndex >= 0 ? {
+                ...states[nextIndex],
+                id: states[nextIndex].id || campaignIds[states[nextIndex].name],
+                sub: `Kampagne ${nextIndex + 1} von ${states.length}`
+            } : null,
+            nextFallback: "SIEGEREHRUNG"
+        }, null, ticker);
+    }
+
+
+    /* ---------- Laden ---------- */
+
+    async function update() {
+        try {
+            const data = await TeamDaten.loadQualification(freshAll(EVENT_CONFIG.quali));
+            const ranking = TeamDaten.calculateRanking(data, CAMPAIGNS);
+            data.ergebnisse.forEach(r => { if (clean(r.Kampagne)) campaignIds[clean(r.Kampagne)] = clean(r.Kampagne_ID); });
+
+            if (PHASE === "lan") {
+                const finalists = TeamDaten.determineFinalists(
+                    data, CAMPAIGNS, EVENT_CONFIG.finalplaetze
+                );
+                const rows = await TeamDaten.loadCSV(
+                    fresh(EVENT_CONFIG.lan.ergebnisse),
+                    ["Kampagne", "Kapitel", "Max_Punkte", "Finalist_1_Kum", "Finalist_2_Kum"]
+                );
+                if (VIEW === "tabelle") renderLanBoard(finalists, rows);
+                else if (VIEW === "pause") renderLanPause(finalists, rows);
+                else renderLanBar(finalists, rows);
+            } else {
+                if (VIEW === "tabelle") renderQualiBoard(data, ranking);
+                else if (VIEW === "pause") renderQualiPause(data, ranking);
+                else renderQualiBar(data, ranking);
+            }
+
+            renderMe(data.teams);
+            $("brandEvent").textContent = "SPRINGFEVER 2027 · " + (PHASE === "lan" ? "LAN-FINALE" : "ONLINE-QUALI");
+            $({ tabelle: "board", pause: "pause" }[VIEW] || "bar").classList.remove("hidden");
+            $("error").classList.add("hidden");
+        } catch (error) {
+            console.error(error);
+            // Alter Stand bleibt sichtbar, nur ein Hinweis kommt dazu.
+            $("error").textContent = "Overlay: Daten konnten nicht geladen werden (" + (error.message || error) + ")";
+            $("error").classList.remove("hidden");
+        }
+    }
+
+    update();
+    setInterval(update, REFRESH);
+
+})();
+</script>
+</body>
+</html>
