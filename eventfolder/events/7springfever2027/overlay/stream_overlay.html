@@ -1409,32 +1409,36 @@ function startOverlay() {
     let liveFails = 0;        // Fehlversuche in Folge
     let lastLiveError = "";   // Grund des letzten Fehlschlags
 
+    // Daten per Script-Tag laden (JSONP). Ein normaler Abruf wird im
+    // OBS-Browser blockiert ("Failed to fetch"), ein Script-Tag nicht.
+    let jsonpCount = 0;
+    function loadLive() {
+        return new Promise((resolve, reject) => {
+            const name = "__overlayLive" + (++jsonpCount);
+            const tag = document.createElement("script");
+            const cleanup = () => {
+                clearTimeout(timer);
+                delete window[name];
+                tag.remove();
+            };
+            // Nach längerer Pause braucht Google beim ersten Aufruf ein paar
+            // Sekunden. Nach 20 Sekunden wird abgebrochen und neu versucht.
+            const timer = setTimeout(() => {
+                cleanup();
+                reject(new Error("keine Antwort in 20 s (Apps Script schon auf neue Version gebracht?)"));
+            }, 20000);
+            window[name] = data => { cleanup(); resolve(data); };
+            tag.onerror = () => { cleanup(); reject(new Error("Script konnte nicht geladen werden")); };
+            tag.src = LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?")
+                + "callback=" + name + "&_=" + Date.now();
+            document.head.appendChild(tag);
+        });
+    }
+
     async function loadData() {
         if (LIVE_URL) {
             try {
-                // Nach längerer Pause braucht Google beim ersten Aufruf ein paar
-                // Sekunden. Nach 20 Sekunden wird abgebrochen und neu versucht.
-                const ctrl = new AbortController();
-                const timer = setTimeout(() => ctrl.abort(), 20000);
-                let json;
-                try {
-                    const res = await fetch(
-                        LIVE_URL + (LIVE_URL.includes("?") ? "&" : "?") + "_=" + Date.now(),
-                        { signal: ctrl.signal, cache: "no-store" }
-                    );
-                    const text = await res.text();
-                    try {
-                        json = JSON.parse(text);
-                    } catch (e) {
-                        // Google liefert bei Script-Fehlern eine HTML-Seite.
-                        const body = (text.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [, text])[1];
-                        const hint = body.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, " ")
-                            .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
-                        throw new Error("keine Daten, Google meldet: " + hint);
-                    }
-                } finally {
-                    clearTimeout(timer);
-                }
+                const json = await loadLive();
                 if (!json.spielplan || !json.ergebnisse || !json.teams) throw new Error("unvollständige Antwort");
                 // Eine ältere Antwort, die erst nach einer neueren ankommt, ignorieren.
                 if (json.stand && lastStamp && json.stand < lastStamp) return null;

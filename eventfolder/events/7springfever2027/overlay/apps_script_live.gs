@@ -38,7 +38,7 @@ const TABS = {
     lan:        { datei: "finale", gid: 0 }
 };
 
-function doGet() {
+function doGet(e) {
     const dateien = { quali: SpreadsheetApp.getActiveSpreadsheet(), finale: null };
 
     if (FINALE_DATEI_ID) {
@@ -60,8 +60,20 @@ function doGet() {
         antwort[name] = blatt ? zeilen(blatt) : [];
     });
 
+    const json = JSON.stringify(antwort);
+
+    // Mit ?callback=name kommt die Antwort als Script zurück (JSONP).
+    // So kann das Overlay die Daten auch im OBS-Browser laden, der
+    // normale Abrufe von anderen Seiten blockiert.
+    const callback = e && e.parameter && e.parameter.callback;
+    if (callback && /^[A-Za-z_$][\w$]*$/.test(callback)) {
+        return ContentService
+            .createTextOutput(callback + "(" + json + ");")
+            .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+
     return ContentService
-        .createTextOutput(JSON.stringify(antwort))
+        .createTextOutput(json)
         .setMimeType(ContentService.MimeType.JSON);
 }
 
