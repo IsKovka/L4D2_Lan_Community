@@ -1388,6 +1388,7 @@ body.ansicht-pause .brand { display: none; }
     let hadLive = false;      // einmal Live-Daten bekommen?
     let lastStamp = "";       // Zeitstempel der zuletzt angezeigten Live-Daten
     let busy = false;         // läuft gerade schon ein Abruf?
+    let liveFails = 0;        // Fehlversuche in Folge
 
     async function loadData() {
         if (LIVE_URL) {
@@ -1399,6 +1400,7 @@ body.ansicht-pause .brand { display: none; }
                 if (json.stand && lastStamp && json.stand < lastStamp) return null;
                 lastStamp = json.stand || lastStamp;
                 hadLive = true;
+                liveFails = 0;
                 return {
                     data: {
                         spielplan: json.spielplan,
@@ -1409,14 +1411,13 @@ body.ansicht-pause .brand { display: none; }
                     lanRows: json.lan || []
                 };
             } catch (error) {
-                // Hatten wir schon Live-Daten, bleibt der letzte Stand stehen.
-                // Die veröffentlichten CSVs sind oft älter und würden
-                // Punkte wieder "zurückdrehen".
-                if (hadLive) {
-                    console.warn("Live-Schnittstelle kurz nicht erreichbar, Stand bleibt:", error);
-                    return null;
-                }
-                console.warn("Live-Schnittstelle nicht erreichbar, nutze CSV:", error);
+                // Mit Live-Schnittstelle nie auf die veröffentlichten CSVs
+                // ausweichen: die sind oft älter und drehen Punkte zurück.
+                // Der letzte Stand bleibt einfach stehen.
+                liveFails++;
+                console.warn("Live-Schnittstelle nicht erreichbar, Stand bleibt:", error);
+                if (!hadLive || liveFails >= 3) throw new Error("Live-Schnittstelle antwortet nicht");
+                return null;
             }
         }
         const data = await TeamDaten.loadQualification(freshAll(EVENT_CONFIG.quali));
