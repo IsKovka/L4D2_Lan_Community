@@ -846,13 +846,18 @@ body.ansicht-start .brand { display: none; }
 .s-freq b { font-family: "Bebas", Arial, sans-serif; font-weight: 400; font-size: 46px; letter-spacing: 3px; color: #ffd2a6; text-shadow: 0 0 14px rgba(255, 120, 30, .6); }
 .s-freq small { font-size: 14px; letter-spacing: 2px; }
 .s-bars { display: flex; gap: 5px; align-items: flex-end; height: 34px; }
-.s-bars i { width: 8px; background: var(--orange); box-shadow: 0 0 8px rgba(255, 91, 0, .7); animation: bar 1.8s ease-in-out infinite; }
-.s-bars i:nth-child(1) { height: 30%; animation-delay: -.2s; }
-.s-bars i:nth-child(2) { height: 50%; animation-delay: -.6s; }
-.s-bars i:nth-child(3) { height: 70%; animation-delay: -1s; }
-.s-bars i:nth-child(4) { height: 90%; animation-delay: -1.3s; }
-.s-bars i:nth-child(5) { height: 100%; animation-delay: -.9s; }
-@keyframes bar { 50% { opacity: .25; } }
+.s-bars i {
+    width: 8px;
+    background: rgba(255, 255, 255, .10);
+    transition: background .25s, box-shadow .25s;
+}
+.s-bars i:nth-child(1) { height: 20%; }
+.s-bars i:nth-child(2) { height: 40%; }
+.s-bars i:nth-child(3) { height: 60%; }
+.s-bars i:nth-child(4) { height: 80%; }
+.s-bars i:nth-child(5) { height: 100%; }
+.s-bars i.on { background: var(--sig); box-shadow: 0 0 8px var(--sig); }
+
 .s-radar { position: relative; width: 560px; height: 560px; margin: 18px auto 0; }
 
 /* unten: heutige Begegnung + Zwischenstand */
@@ -885,12 +890,13 @@ body.ansicht-start .brand { display: none; }
     font-size: 64px; color: var(--orange); background: #0a0806; text-shadow: 0 0 20px rgba(255, 91, 0, .5);
 }
 .s-camps {
-    display: flex; justify-content: center; gap: 12px; padding: 10px 20px 14px;
+    display: flex; justify-content: center; align-items: baseline; gap: 14px;
+    padding: 10px 20px 14px;
     border-top: 1px solid rgba(255, 140, 50, .16);
-    font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); letter-spacing: 1px;
 }
-.s-camps b { font-family: "Bebas", Arial, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 1.5px; color: #fff; margin: 0 4px; }
-.s-camps .dot { color: var(--orange); }
+.s-camps .k { font-size: 22px; letter-spacing: 3px; color: var(--orange); }
+.s-camps b { font-weight: 400; font-size: 30px; letter-spacing: 2px; color: #fff; }
+.s-camps .dot { color: rgba(255, 140, 50, .55); font-size: 18px; margin: 0 10px; }
 .s-table .r {
     display: grid; grid-template-columns: 24px 30px 1fr auto; gap: 8px; align-items: center;
     padding: 8px 18px; border-left: 3px solid var(--team-color); border-bottom: 1px solid rgba(255,255,255,.06);
@@ -961,7 +967,7 @@ body.ansicht-start .brand { display: none; }
         <div class="s-freq">
             <div><small>FREQUENZ</small><br><b id="sFreq">147.270</b> <small>MHZ</small></div>
             <div style="text-align:right"><small>SIGNAL</small>
-                <div class="s-bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+                <div class="s-bars" id="sBars"><i></i><i></i><i></i><i></i><i></i></div></div>
         </div>
         <div class="s-radar"><canvas id="sRadar" width="560" height="560"></canvas></div>
     </div>
@@ -1585,7 +1591,7 @@ function startOverlay() {
         const a = t(m.team1, 1), b = t(m.team2, 2);
 
         const camps = m.camps.map((c, i) =>
-            `${i ? '<span class="dot">◆</span>' : ""}Kampagne ${i + 1} <b>${escapeHTML(c)}</b>`).join(" ");
+            `${i ? '<span class="dot">◆</span>' : ""}<span class="k">KAMPAGNE ${i + 1}</span><b>${escapeHTML(c.toUpperCase())}</b>`).join("");
 
         const table = standings ? `
             <div class="s-card s-table">
@@ -1707,6 +1713,21 @@ function startOverlay() {
             requestAnimationFrame(radar);
         }
         requestAnimationFrame(radar);
+
+        // Signalstärke: 2 rot → 3 gelb → 5 grün → 4 grün → 3 gelb → 2 rot → …
+        const SIGNAL = [[2, "#e3242b"], [3, "#f2c230"], [5, "#3ad35f"], [4, "#3ad35f"], [3, "#f2c230"]];
+        const bars = [...$("sBars").children];
+        let sig = 0;
+        function signal() {
+            const [count, color] = SIGNAL[sig % SIGNAL.length];
+            bars.forEach((bar, k) => {
+                bar.classList.toggle("on", k < count);
+                bar.style.setProperty("--sig", color);
+            });
+            sig++;
+        }
+        signal();
+        setInterval(signal, 900);
 
         // Frequenz zittert leicht
         setInterval(() => {
