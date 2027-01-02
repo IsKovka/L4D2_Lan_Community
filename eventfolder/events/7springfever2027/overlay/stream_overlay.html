@@ -15,6 +15,7 @@
 
     ?ansicht=leiste    schmale Leiste fürs Gameplay (Standard)
     ?ansicht=tabelle   große Rangliste
+    ?ansicht=start     Starting Soon im Notfunk-Look (deckend, ganzer Bildschirm)
     ?ansicht=pause     Pausen-Bildschirm: BE RIGHT BACK, aktuelles Match,
                        Zwischenstand, Laufband (Raucherpause / Best-of)
     &rueckblick=Wintermajor 2026   Text "Jetzt im Rückblick" (leer = aus)
@@ -752,6 +753,152 @@ body.ansicht-pause .brand { display: none; }
 .p-ticker .run span b { color: var(--orange); font-weight: 400; }
 .p-ticker .run span::after { content: "✕"; color: var(--orange); margin-left: 68px; font-size: 20px; }
 @keyframes ticker { to { transform: translateX(-50%); } }
+
+/* ---------- STARTING SOON (Notfunk, ganzer Bildschirm, deckend) ---------- */
+
+body.ansicht-start { background: #070604; }
+body.ansicht-start .brand { display: none; }
+
+.start { position: absolute; inset: 0; overflow: hidden; font-family: "Bebas", Arial, sans-serif; color: #f4e6d4; }
+.start canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s-glow {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(1200px 700px at 30% 40%, rgba(255, 91, 0, .10), transparent 70%),
+        radial-gradient(900px 900px at 78% 42%, rgba(255, 140, 40, .07), transparent 70%);
+}
+.s-scan {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px);
+    mix-blend-mode: multiply;
+}
+.s-vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 260px 60px rgba(0, 0, 0, .9);
+    border-radius: 26px;
+}
+.s-roll {
+    position: absolute; left: 0; right: 0; height: 180px; top: -200px;
+    background: linear-gradient(180deg, transparent, rgba(255, 170, 90, .05), transparent);
+    animation: roll 9s linear infinite;
+}
+@keyframes roll { to { top: 1100px; } }
+
+/* oben links */
+.s-head { position: absolute; top: 46px; left: 60px; }
+.s-onair {
+    display: flex; align-items: center; gap: 12px;
+    font-family: Arial, sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 4px;
+    color: var(--orange);
+}
+.s-onair i {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #e3242b; box-shadow: 0 0 12px #e3242b;
+    animation: rec 1.4s ease-in-out infinite;
+}
+.s-head h1 {
+    margin-top: 8px;
+    font-weight: 400; font-size: 118px; line-height: .86; letter-spacing: 5px;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(255, 130, 40, .35);
+}
+.s-head h1 span { color: var(--orange); text-shadow: 0 0 26px rgba(255, 91, 0, .6); }
+
+/* Titelblock */
+.s-title { position: absolute; left: 60px; top: 250px; }
+.s-title img { height: 64px; display: block; filter: drop-shadow(0 0 14px rgba(255, 91, 0, .35)); }
+.s-title .big {
+    display: block; margin-top: 6px;
+    font-size: 164px; line-height: .82; letter-spacing: 6px; color: #fff;
+    text-shadow: 0 0 30px rgba(255, 120, 30, .25);
+}
+.s-title .big.glitch { animation: glitch .45s steps(2) 1; }
+@keyframes glitch {
+    0%   { transform: translate(0); text-shadow: -6px 0 rgba(255,60,0,.8), 6px 0 rgba(0,200,255,.5); clip-path: inset(0 0 55% 0); }
+    25%  { transform: translate(10px, -2px); clip-path: inset(40% 0 20% 0); }
+    50%  { transform: translate(-8px, 2px); text-shadow: 5px 0 rgba(255,60,0,.8), -5px 0 rgba(0,200,255,.5); clip-path: inset(10% 0 60% 0); }
+    75%  { transform: translate(4px, 0); clip-path: inset(70% 0 0 0); }
+    100% { transform: translate(0); clip-path: inset(0); }
+}
+.s-title .sub {
+    display: flex; align-items: center; gap: 14px; margin-top: 14px;
+    font-size: 30px; letter-spacing: 6px; color: rgba(255, 235, 215, .85);
+}
+.s-title .sub::before { content: ""; width: 56px; height: 3px; background: var(--orange); }
+
+/* Funk-Log */
+.s-log {
+    position: absolute; left: 64px; top: 590px; width: 900px;
+    font-family: "Courier New", monospace; font-size: 19px; line-height: 1.55;
+    color: rgba(255, 190, 120, .85); text-shadow: 0 0 8px rgba(255, 120, 30, .5);
+}
+.s-log div { white-space: nowrap; overflow: hidden; }
+.s-log div:last-child::after { content: "▌"; animation: rec 1s steps(1) infinite; margin-left: 2px; }
+
+/* rechts: Funkanzeige */
+.s-radio { position: absolute; top: 60px; right: 70px; width: 620px; }
+.s-freq {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 12px 18px; border: 1px solid rgba(255, 140, 50, .35); border-radius: 10px;
+    background: rgba(20, 12, 6, .6);
+    font-family: "Courier New", monospace; color: rgba(255, 190, 120, .9);
+}
+.s-freq b { font-family: "Bebas", Arial, sans-serif; font-weight: 400; font-size: 46px; letter-spacing: 3px; color: #ffd2a6; text-shadow: 0 0 14px rgba(255, 120, 30, .6); }
+.s-freq small { font-size: 14px; letter-spacing: 2px; }
+.s-bars { display: flex; gap: 5px; align-items: flex-end; height: 34px; }
+.s-bars i { width: 8px; background: var(--orange); box-shadow: 0 0 8px rgba(255, 91, 0, .7); animation: bar 1.8s ease-in-out infinite; }
+.s-bars i:nth-child(1) { height: 30%; animation-delay: -.2s; }
+.s-bars i:nth-child(2) { height: 50%; animation-delay: -.6s; }
+.s-bars i:nth-child(3) { height: 70%; animation-delay: -1s; }
+.s-bars i:nth-child(4) { height: 90%; animation-delay: -1.3s; }
+.s-bars i:nth-child(5) { height: 100%; animation-delay: -.9s; }
+@keyframes bar { 50% { opacity: .25; } }
+.s-radar { position: relative; width: 560px; height: 560px; margin: 18px auto 0; }
+
+/* unten: heutige Begegnung + Zwischenstand */
+.s-bottom {
+    position: absolute; left: 60px; right: 60px; bottom: 86px;
+    display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: end;
+}
+.s-card {
+    position: relative; border-radius: 14px; overflow: hidden;
+    background: rgba(10, 8, 6, .82); border: 1px solid rgba(255, 140, 50, .28);
+    box-shadow: 0 0 40px rgba(255, 91, 0, .08), 0 16px 40px rgba(0, 0, 0, .6);
+}
+.s-card .hd {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 20px; border-bottom: 1px solid rgba(255, 140, 50, .2);
+    font-family: Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--orange);
+}
+.s-card .hd span:last-child { color: var(--muted); }
+.s-vs {
+    display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; height: 118px;
+}
+.s-team { display: flex; align-items: center; gap: 16px; padding: 0 26px; height: 100%; min-width: 0; }
+.s-team.t1 { justify-content: flex-end; text-align: right; background: linear-gradient(90deg, transparent, var(--team-1-color)); }
+.s-team.t2 { background: linear-gradient(270deg, transparent, var(--team-2-color)); }
+.s-team img { width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.s-team .nm { font-size: 40px; letter-spacing: 2px; line-height: .95; white-space: nowrap; text-shadow: 0 3px 10px rgba(0,0,0,.8); }
+.s-team .nm small { display: block; margin-top: 5px; font-family: Arial, sans-serif; font-size: 12px; letter-spacing: .5px; color: rgba(255,255,255,.82); white-space: nowrap; }
+.s-versus {
+    padding: 0 30px; height: 100%; display: flex; align-items: center;
+    font-size: 64px; color: var(--orange); background: #0a0806; text-shadow: 0 0 20px rgba(255, 91, 0, .5);
+}
+.s-camps {
+    display: flex; justify-content: center; gap: 12px; padding: 10px 20px 14px;
+    border-top: 1px solid rgba(255, 140, 50, .16);
+    font-family: Arial, sans-serif; font-size: 13px; color: var(--muted); letter-spacing: 1px;
+}
+.s-camps b { font-family: "Bebas", Arial, sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 1.5px; color: #fff; margin: 0 4px; }
+.s-camps .dot { color: var(--orange); }
+.s-table .r {
+    display: grid; grid-template-columns: 24px 30px 1fr auto; gap: 8px; align-items: center;
+    padding: 8px 18px; border-left: 3px solid var(--team-color); border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: 22px; letter-spacing: 1px;
+}
+.s-table .r .pl { color: var(--orange); }
+.s-table .r img { width: 28px; height: 28px; object-fit: contain; }
+.s-table .r.cut { border-bottom: 1px dashed rgba(255, 91, 0, .6); }
 </style>
 </head>
 <body>
@@ -796,6 +943,34 @@ body.ansicht-pause .brand { display: none; }
 <div class="board hidden" id="board"></div>
 
 <div class="pause hidden" id="pause"></div>
+
+<div class="start hidden" id="start">
+    <canvas id="sNoise" width="480" height="270"></canvas>
+    <div class="s-glow"></div>
+    <div class="s-head">
+        <div class="s-onair"><i></i>NOTFUNK · ÜBERTRAGUNG STARTET IN KÜRZE</div>
+        <h1>STARTING <span>SOON</span></h1>
+    </div>
+    <div class="s-title">
+        <img src="../../../../indexfolder/startseitenfotos/nav-logo.PNG" alt="SafeRoom LAN">
+        <span class="big" id="sBig">SPRINGFEVER 2027</span>
+        <div class="sub" id="sSub">ONLINE-QUALIFIKATION · ZONEMOD</div>
+    </div>
+    <div class="s-log" id="sLog"></div>
+    <div class="s-radio">
+        <div class="s-freq">
+            <div><small>FREQUENZ</small><br><b id="sFreq">147.270</b> <small>MHZ</small></div>
+            <div style="text-align:right"><small>SIGNAL</small>
+                <div class="s-bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="s-radar"><canvas id="sRadar" width="560" height="560"></canvas></div>
+    </div>
+    <div class="s-bottom" id="sBottom"></div>
+    <div class="s-scan"></div>
+    <div class="s-roll"></div>
+    <div class="s-vignette"></div>
+    <div class="p-ticker" id="sTicker"></div>
+</div>
 
 <div class="error hidden" id="error"></div>
 
@@ -1397,6 +1572,213 @@ function startOverlay() {
     }
 
 
+
+    /* ---------- STARTING SOON (Notfunk) ---------- */
+
+    let startAnimating = false;
+    let logLines = [];
+
+    function renderStart(m, standings, tickerItems, logExtra) {
+        TeamDaten.applyVars(document.documentElement, m.team1, "--team-1");
+        TeamDaten.applyVars(document.documentElement, m.team2, "--team-2");
+        const t = (team, i) => team || { name: i === 1 ? "TEAM 1" : "TEAM 2", players: [] };
+        const a = t(m.team1, 1), b = t(m.team2, 2);
+
+        const camps = m.camps.map((c, i) =>
+            `${i ? '<span class="dot">◆</span>' : ""}Kampagne ${i + 1} <b>${escapeHTML(c)}</b>`).join(" ");
+
+        const table = standings ? `
+            <div class="s-card s-table">
+                <div class="hd"><span>${escapeHTML(standings.title)}</span><span>PUNKTE</span></div>
+                ${standings.rows.map((r, i) => `
+                    <div class="r ${standings.cut && i === standings.cut - 1 ? "cut" : ""}" style="${TeamDaten.cssVars(r.team)}">
+                        <span class="pl">${i + 1}</span>
+                        ${r.team?.logo ? `<img src="${escapeHTML(r.team.logo)}" alt="">` : "<span></span>"}
+                        <span>${escapeHTML(TeamDaten.shortName(r.team?.name || "–").toUpperCase())}</span>
+                        <span>${formatPoints(r.points)}</span>
+                    </div>`).join("")}
+            </div>` : "<div></div>";
+
+        $("sBottom").innerHTML = `
+            <div class="s-card">
+                <div class="hd"><span>${escapeHTML(m.label)}</span><span>${escapeHTML(m.when || "")}</span></div>
+                <div class="s-vs">
+                    <div class="s-team t1">
+                        <div class="nm">${escapeHTML(a.name)}<small>${a.players.map(escapeHTML).join(" · ")}</small></div>
+                        ${a.logo ? `<img src="${escapeHTML(a.logo)}" alt="">` : ""}
+                    </div>
+                    <div class="s-versus">VS</div>
+                    <div class="s-team t2">
+                        ${b.logo ? `<img src="${escapeHTML(b.logo)}" alt="">` : ""}
+                        <div class="nm">${escapeHTML(b.name)}<small>${b.players.map(escapeHTML).join(" · ")}</small></div>
+                    </div>
+                </div>
+                ${camps ? `<div class="s-camps">${camps}</div>` : ""}
+            </div>
+            ${table}`;
+
+        const items = tickerItems.map(x => `<span>${x}</span>`).join("");
+        const ticker = $("sTicker");
+        const html = `<div class="tag">SAFEROOM LAN</div><div class="track"><div class="run">${items}${items}</div></div>`;
+        if (ticker.dataset.html !== html) { ticker.innerHTML = html; ticker.dataset.html = html; }
+
+        const survivors = a.players.length + b.players.length;
+        logLines = [
+            "> Notfrequenz 147.270 MHz geöffnet",
+            "> Verbindung zum Saferoom wird aufgebaut …",
+            "> Verbindung steht. Signal stabil.",
+            `> ${survivors || 8} Überlebende registriert`,
+            `> Lagebericht: ${escapeHTML(a.name)} und ${escapeHTML(b.name)} bewaffnen sich`,
+            ...logExtra,
+            "> Horde in Bewegung. Aktivität steigt.",
+            "> Übertragung beginnt in Kürze. Bleibt auf Empfang."
+        ];
+
+        if (!startAnimating) { startAnimating = true; startLoops(); }
+    }
+
+    function startLoops() {
+        // Rauschen: kleine Fläche, hochskaliert, ca. 20 Bilder/s
+        const nc = $("sNoise"), nx = nc.getContext("2d");
+        const img = nx.createImageData(nc.width, nc.height);
+        setInterval(() => {
+            const d = img.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const v = Math.random() * 255;
+                d[i] = v; d[i + 1] = v * .8; d[i + 2] = v * .6; d[i + 3] = 14;
+            }
+            nx.putImageData(img, 0, 0);
+        }, 50);
+
+        // Radar
+        const rc = $("sRadar"), r = rc.getContext("2d");
+        const W = rc.width, C = W / 2, R = C - 14;
+        let blips = [];
+        let angle = 0, last = performance.now();
+        function radar(now) {
+            const dt = (now - last) / 1000; last = now;
+            const prev = angle;
+            angle = (angle + dt * 1.1) % (Math.PI * 2);
+            r.clearRect(0, 0, W, W);
+            r.save(); r.translate(C, C);
+            // Fläche
+            const bg = r.createRadialGradient(0, 0, 0, 0, 0, R);
+            bg.addColorStop(0, "rgba(255,110,20,.10)"); bg.addColorStop(1, "rgba(255,110,20,.02)");
+            r.fillStyle = bg; r.beginPath(); r.arc(0, 0, R, 0, Math.PI * 2); r.fill();
+            // Ringe und Achsen
+            r.strokeStyle = "rgba(255,150,60,.28)"; r.lineWidth = 1.5;
+            for (let k = 1; k <= 4; k++) { r.beginPath(); r.arc(0, 0, R * k / 4, 0, Math.PI * 2); r.stroke(); }
+            r.beginPath(); r.moveTo(-R, 0); r.lineTo(R, 0); r.moveTo(0, -R); r.lineTo(0, R); r.stroke();
+            r.strokeStyle = "rgba(255,150,60,.12)";
+            for (let k = 0; k < 12; k++) {
+                const a = k * Math.PI / 6;
+                r.beginPath(); r.moveTo(Math.cos(a) * R * .96, Math.sin(a) * R * .96);
+                r.lineTo(Math.cos(a) * R, Math.sin(a) * R); r.stroke();
+            }
+            // Sweep mit Nachleuchten
+            for (let k = 0; k < 40; k++) {
+                const a0 = angle - k * 0.02;
+                r.fillStyle = `rgba(255,120,30,${0.22 * (1 - k / 40)})`;
+                r.beginPath(); r.moveTo(0, 0); r.arc(0, 0, R, a0 - 0.021, a0); r.closePath(); r.fill();
+            }
+            r.strokeStyle = "rgba(255,200,140,.9)"; r.lineWidth = 2;
+            r.beginPath(); r.moveTo(0, 0); r.lineTo(Math.cos(angle) * R, Math.sin(angle) * R); r.stroke();
+            // neue Signale, wo der Sweep gerade vorbeikommt
+            if (Math.random() < 0.05) {
+                const a = angle - 0.05, d = R * (0.25 + Math.random() * 0.7);
+                blips.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, life: 1, big: Math.random() < .25 });
+            }
+            blips.forEach(bp => {
+                bp.life -= dt / 4.5;
+                const al = Math.max(0, bp.life);
+                r.fillStyle = `rgba(255,190,120,${al})`;
+                r.shadowColor = "rgba(255,120,30,.9)"; r.shadowBlur = 12;
+                r.beginPath(); r.arc(bp.x, bp.y, bp.big ? 6 : 3.5, 0, Math.PI * 2); r.fill();
+                if (bp.big) {
+                    r.strokeStyle = `rgba(255,120,30,${al * .6})`; r.lineWidth = 1.5;
+                    r.beginPath(); r.arc(bp.x, bp.y, 14 + (1 - al) * 20, 0, Math.PI * 2); r.stroke();
+                }
+                r.shadowBlur = 0;
+            });
+            blips = blips.filter(bp => bp.life > 0);
+            // Mitte
+            r.fillStyle = "#ffb27a"; r.beginPath(); r.arc(0, 0, 4, 0, Math.PI * 2); r.fill();
+            r.restore();
+            requestAnimationFrame(radar);
+        }
+        requestAnimationFrame(radar);
+
+        // Frequenz zittert leicht
+        setInterval(() => {
+            $("sFreq").textContent = (147.27 + (Math.random() - .5) * .008).toFixed(3);
+        }, 700);
+
+        // Glitch im Titel alle paar Sekunden
+        setInterval(() => {
+            const big = $("sBig");
+            big.classList.remove("glitch"); void big.offsetWidth; big.classList.add("glitch");
+        }, 7000);
+
+        // Funk-Log tippt Zeile für Zeile, dann von vorn
+        const box = $("sLog");
+        let line = 0, pos = 0, shown = [];
+        function type() {
+            const text = logLines[line % logLines.length] || "";
+            pos++;
+            const current = text.slice(0, pos);
+            box.innerHTML = [...shown, current].slice(-4).map(l => `<div>${l}</div>`).join("");
+            if (pos >= text.length) {
+                shown.push(text); shown = shown.slice(-3);
+                line++; pos = 0;
+                const wrap = line % logLines.length === 0;
+                if (wrap) shown = [];
+                setTimeout(type, wrap ? 4000 : 1400);
+            } else {
+                setTimeout(type, 28 + Math.random() * 40);
+            }
+        }
+        type();
+    }
+
+    function renderQualiStart(data, ranking) {
+        const matches = qualiMatches(data);
+        const m = pickMatch(matches);
+        const done = matches.filter(x => x.summary.complete).length;
+        const ticker = baseTicker();
+        ticker.push(`Gleich geht's los · <b>${escapeHTML(m.team1?.name || "–")} vs ${escapeHTML(m.team2?.name || "–")}</b>`);
+        ticker.push(`Online-Quali Springfever 2027 · <b>${done} / ${matches.length}</b> Begegnungen gespielt`);
+        ticker.push(`Die Top ${EVENT_CONFIG.finalplaetze} spielen das <b>LAN-Finale</b>`);
+
+        renderStart({
+            label: m.summary.started ? "LAUFENDE BEGEGNUNG" : "HEUTIGE BEGEGNUNG",
+            when: dateLabel(m.match, data.spielplan).toUpperCase(),
+            team1: m.team1, team2: m.team2,
+            camps: m.states.map(c => c.name)
+        }, {
+            title: "ZWISCHENSTAND QUALI",
+            cut: EVENT_CONFIG.finalplaetze,
+            rows: ranking.map(team => ({ team, points: team.totalPoints }))
+        }, ticker, [`> ${done} von ${matches.length} Begegnungen abgeschlossen`]);
+    }
+
+    function renderLanStart(finalists, rows) {
+        const states = lanStates(rows);
+        const summary = summarize(states);
+        const ticker = baseTicker();
+        ticker.push(`LAN-Finale Springfever 2027 · <b>${escapeHTML(finalists[0]?.name || "–")} vs ${escapeHTML(finalists[1]?.name || "–")}</b>`);
+        renderStart({
+            label: "LAN-FINALE",
+            when: "",
+            team1: finalists[0], team2: finalists[1],
+            camps: states.map(c => c.name)
+        }, {
+            title: "FINALE · PUNKTE",
+            cut: 0,
+            rows: [{ team: finalists[0], points: summary.total1 }, { team: finalists[1], points: summary.total2 }]
+        }, ticker, ["> Finale bestätigt. Nur zwei Teams übrig."]);
+    }
+
+
     /* ---------- Laden ---------- */
 
     const LAN_COLUMNS = ["Kampagne", "Kapitel", "Max_Punkte", "Finalist_1_Kum", "Finalist_2_Kum"];
@@ -1491,16 +1873,19 @@ function startOverlay() {
                 const rows = lanRows;
                 if (VIEW === "tabelle") renderLanBoard(finalists, rows);
                 else if (VIEW === "pause") renderLanPause(finalists, rows);
+                else if (VIEW === "start") renderLanStart(finalists, rows);
                 else renderLanBar(finalists, rows);
             } else {
                 if (VIEW === "tabelle") renderQualiBoard(data, ranking);
                 else if (VIEW === "pause") renderQualiPause(data, ranking);
+                else if (VIEW === "start") renderQualiStart(data, ranking);
                 else renderQualiBar(data, ranking);
             }
 
             renderMe(data.teams);
             $("brandEvent").textContent = "SPRINGFEVER 2027 · " + (PHASE === "lan" ? "LAN-FINALE" : "ONLINE-QUALI");
-            $({ tabelle: "board", pause: "pause" }[VIEW] || "bar").classList.remove("hidden");
+            if (VIEW === "start") $("sSub").textContent = PHASE === "lan" ? "LAN-FINALE · ZONEMOD" : "ONLINE-QUALIFIKATION · ZONEMOD";
+            $({ tabelle: "board", pause: "pause", start: "start" }[VIEW] || "bar").classList.remove("hidden");
             $("error").classList.add("hidden");
             if (params.has("debug")) {
                 $("error").textContent = (hadLive ? "LIVE " + lastStamp : "CSV (veröffentlicht)") + " · " + new Date().toLocaleTimeString("de-DE");
